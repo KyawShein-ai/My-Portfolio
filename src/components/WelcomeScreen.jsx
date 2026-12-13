@@ -33,12 +33,12 @@ const WelcomeScreen = ({ onLoadingComplete }) => {
         initial={{ scale: 0.5, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.5 }}
-        className="text-center"
+        className="px-6 text-center"
       >
-        <h1 className="text-5xl md:text-7xl font-bold mb-4 bg-gradient-to-r from-emerald-400 to-rose-500 bg-clip-text text-transparent">
+        <h1 className="mb-4 max-w-[92vw] text-4xl font-bold leading-tight text-balance sm:text-5xl md:text-7xl bg-gradient-to-r from-emerald-400 to-rose-500 bg-clip-text text-transparent">
           Welcome To My Portfolio
         </h1>
-        <p className="text-cosmic-300 text-lg mb-8">Loading portfolio...</p>
+        <p className="mb-8 text-lg leading-relaxed text-cosmic-300">Loading portfolio...</p>
         
         {/* Progress Bar */}
         <div className="w-64 h-2 bg-midnight-800 rounded-full overflow-hidden mx-auto">

@@ -1,9 +1,8 @@
-import { useState, useEffect, useCallback, memo } from 'react';
+import { useState, useEffect, useCallback, useRef, memo, lazy, Suspense } from 'react';
 import { Github, Linkedin, Mail, ArrowRight, Code2 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import AOS from 'aos';
-import 'aos/dist/aos.css';
-import OrbitingSkills from '../components/OrbitingSkills';
+
+const OrbitingSkills = lazy(() => import('../components/OrbitingSkills'));
 
 // Memoized components for better performance
 const SocialLink = memo(({ icon: Icon, href, label }) => (
@@ -15,8 +14,10 @@ const SocialLink = memo(({ icon: Icon, href, label }) => (
     className="group relative p-3 glass rounded-xl hover:bg-white/10 transition-all duration-300"
   >
     <Icon className="w-5 h-5 text-gray-400 group-hover:text-white transition-colors" />
-  </a>
+    </a>
 ));
+
+SocialLink.displayName = 'SocialLink';
 
 const TechBadge = memo(({ tech }) => (
   <span className="px-4 py-2 glass rounded-full text-sm text-gray-300 hover:bg-white/10 transition-all">
@@ -24,46 +25,62 @@ const TechBadge = memo(({ tech }) => (
   </span>
 ));
 
+TechBadge.displayName = 'TechBadge';
+
+const TYPING_WORDS = ['Mobile Development', 'UI/UX Enthusiast', 'Problem Solver'];
+
 const Home = () => {
   const [text, setText] = useState('');
   const [isTyping, setIsTyping] = useState(true);
   const [wordIndex, setWordIndex] = useState(0);
   const [charIndex, setCharIndex] = useState(0);
+  const [showScene, setShowScene] = useState(false);
+  const pauseTimeoutRef = useRef(null);
 
-  const words = ['Mobile Development', 'UI/UX Enthusiast', 'Problem Solver'];
   const techStack = ['HTML', 'CSS', 'Java', 'JavaScript', 'PHP', 'C#', 'React Native', 'Kotlin', 'Flutter', 'Android'];
 
   useEffect(() => {
-    AOS.init({
-      duration: 1000,
-      once: true,
-      offset: 100,
-    });
+    const media = window.matchMedia('(min-width: 1024px)');
+    const update = () => setShowScene(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
   }, []);
 
   const handleTyping = useCallback(() => {
+    const word = TYPING_WORDS[wordIndex];
     if (isTyping) {
-      if (charIndex < words[wordIndex].length) {
-        setText((prev) => prev + words[wordIndex][charIndex]);
+      if (charIndex < word.length) {
+        setText((prev) => prev + word[charIndex]);
         setCharIndex((prev) => prev + 1);
-      } else {
-        setTimeout(() => setIsTyping(false), 2000);
+      } else if (pauseTimeoutRef.current === null) {
+        pauseTimeoutRef.current = setTimeout(() => {
+          pauseTimeoutRef.current = null;
+          setIsTyping(false);
+        }, 2000);
       }
+    } else if (charIndex > 0) {
+      setText((prev) => prev.slice(0, -1));
+      setCharIndex((prev) => prev - 1);
     } else {
-      if (charIndex > 0) {
-        setText((prev) => prev.slice(0, -1));
-        setCharIndex((prev) => prev - 1);
-      } else {
-        setWordIndex((prev) => (prev + 1) % words.length);
-        setIsTyping(true);
-      }
+      setWordIndex((prev) => (prev + 1) % TYPING_WORDS.length);
+      setIsTyping(true);
     }
-  }, [charIndex, isTyping, wordIndex, words]);
+  }, [charIndex, isTyping, wordIndex]);
 
   useEffect(() => {
     const timeout = setTimeout(handleTyping, isTyping ? 100 : 50);
     return () => clearTimeout(timeout);
   }, [handleTyping, isTyping]);
+
+  useEffect(() => {
+    return () => {
+      if (pauseTimeoutRef.current !== null) {
+        clearTimeout(pauseTimeoutRef.current);
+        pauseTimeoutRef.current = null;
+      }
+    };
+  }, []);
 
   return (
     <section
@@ -121,7 +138,7 @@ const Home = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.6 }}
-              className="text-base md:text-lg text-gray-400 max-w-xl mx-auto lg:mx-0"
+              className="mx-auto max-w-xl text-base leading-relaxed text-gray-300 md:text-lg lg:mx-0"
             >
               I have completed several projects using HTML, CSS, Java, JavaScript, PHP, Reactive Native, Kotlin, C#, Flutter and Android development.
               I build mobile and web applications with a focus on clean design and real-world functionality.
@@ -194,7 +211,25 @@ const Home = () => {
                    border: '2px solid rgba(139, 92, 246, 0.2)',
                    boxShadow: '0 0 60px rgba(139, 92, 246, 0.3), inset 0 0 60px rgba(16, 185, 129, 0.1)'
                  }}>
-              <OrbitingSkills profileImage="/profile.jpg" />
+              {showScene ? (
+                <Suspense
+                  fallback={
+                    <div
+                      className="h-full w-full animate-pulse rounded-full"
+                      style={{ background: 'radial-gradient(circle, rgba(139, 92, 246, 0.18), transparent 70%)' }}
+                      aria-hidden="true"
+                    />
+                  }
+                >
+                  <OrbitingSkills profileImage="/profile.jpg" />
+                </Suspense>
+              ) : (
+                <div
+                  className="h-full w-full rounded-full"
+                  style={{ background: 'radial-gradient(circle, rgba(139, 92, 246, 0.18), transparent 70%)' }}
+                  aria-hidden="true"
+                />
+              )}
             </div>
           </motion.div>
         </div>

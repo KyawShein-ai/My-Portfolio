@@ -1,8 +1,9 @@
 import { useState, useEffect, memo } from 'react';
-import { Mail, User, MessageSquare, Send, Github, Linkedin, Twitter, Upload, Image as ImageIcon, ExternalLink, Instagram, Youtube, Pin } from 'lucide-react';
+import { Mail, User, MessageSquare, Send, Github, Linkedin, Upload, Image as ImageIcon, ExternalLink, Instagram, Youtube, Pin } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Swal from 'sweetalert2';
 import { supabase } from '../config/supabase';
+import { readStoredArray } from '../utils/readStoredArray';
 
 // Custom TikTok Icon
 const TikTokIcon = ({ className }) => (
@@ -58,6 +59,8 @@ const SocialCard = memo(({ icon: Icon, platform, username, href, isPrimary, icon
   </a>
 ));
 
+SocialCard.displayName = 'SocialCard';
+
 const CommentCard = memo(({ comment, index, isPinned }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
@@ -84,13 +87,20 @@ const CommentCard = memo(({ comment, index, isPinned }) => (
         {comment.Photo ? (
           <img
             src={comment.Photo}
-            alt={comment.Name}
-            className="w-12 h-12 rounded-full object-cover border-2 border-emerald-500/30"
+            alt={comment.Name || 'Comment'}
+            className="h-12 w-12 rounded-full border-2 border-emerald-500/30 object-cover"
+            width="48"
+            height="48"
+            loading="lazy"
+            decoding="async"
+            onError={(event) => {
+              event.currentTarget.style.display = 'none';
+            }}
           />
         ) : (
           <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-500 to-rose-500 flex items-center justify-center">
             <span className="text-white font-bold text-lg">
-              {comment.Name.charAt(0).toUpperCase()}
+              {(comment.Name || '?').charAt(0).toUpperCase()}
             </span>
           </div>
         )}
@@ -114,6 +124,8 @@ const CommentCard = memo(({ comment, index, isPinned }) => (
     </div>
   </motion.div>
 ));
+
+CommentCard.displayName = 'CommentCard';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -141,7 +153,7 @@ const Contact = () => {
       
       const fetchPromise = supabase
         .from('comments')
-        .select('*')
+        .select('id, "Name", "Comment", "Photo", created_at, "IsAdmin", "Pinned"')
         .order('created_at', { ascending: false });
 
       const { data, error } = await Promise.race([fetchPromise, timeoutPromise]);
@@ -150,10 +162,9 @@ const Contact = () => {
       setComments(data || []);
     } catch (error) {
       console.error('Error fetching comments:', error);
-      // Try to load from localStorage as fallback
-      const cachedComments = localStorage.getItem('comments');
-      if (cachedComments) {
-        setComments(JSON.parse(cachedComments));
+      const cachedComments = readStoredArray('comments');
+      if (cachedComments.length > 0) {
+        setComments(cachedComments);
       }
     } finally {
       setLoadingComments(false);
@@ -230,7 +241,7 @@ const Contact = () => {
         );
 
         try {
-          const { data: uploadData, error: uploadError } = await Promise.race([
+          const { error: uploadError } = await Promise.race([
             supabase.storage.from('Portfolio').upload(filePath, formData.photo),
             uploadTimeout
           ]);
@@ -256,7 +267,7 @@ const Contact = () => {
         setTimeout(() => reject(new Error('Database timeout')), 10000)
       );
 
-      const { data, error } = await Promise.race([
+      const { error } = await Promise.race([
         supabase
           .from('comments')
           .insert([
@@ -313,8 +324,8 @@ const Contact = () => {
           <h2 className="text-4xl md:text-5xl font-bold gradient-text mb-4">
             Get In Touch
           </h2>
-          <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-            Have a project in mind? Let's work together to bring your ideas to life
+          <p className="mx-auto max-w-2xl text-lg leading-relaxed text-gray-300">
+            Have a project in mind? Let&apos;s work together to bring your ideas to life
           </p>
         </motion.div>
 
@@ -353,7 +364,10 @@ const Contact = () => {
                       <img
                         src={photoPreview}
                         alt="Preview"
-                        className="w-16 h-16 rounded-full object-cover border-2 border-blue-500"
+                        className="h-16 w-16 rounded-full border-2 border-blue-500 object-cover"
+                        width="64"
+                        height="64"
+                        decoding="async"
                       />
                       <button
                         type="button"

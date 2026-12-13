@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Html, PerspectiveCamera, Stars } from '@react-three/drei';
-import * as THREE from 'three';
+import { OrbitControls, Html, Stars } from '@react-three/drei';
 
 // Skill Icon Component
 function SkillIcon({ position, icon, color, label, orbitRadius, orbitSpeed, orbitAngle }) {
@@ -102,10 +101,16 @@ function CenterProfile({ imageUrl }) {
           
           {/* Profile Image - Much Larger */}
           <div className="relative w-64 h-64 rounded-full overflow-hidden border-4 border-white/20 shadow-2xl">
-            <img 
-              src={imageUrl || '/api/placeholder/256/256'}
+            <img
+              src={imageUrl || '/profile.jpg'}
               alt="Profile"
-              className="w-full h-full object-cover"
+              className="h-full w-full object-cover"
+              width="256"
+              height="256"
+              decoding="async"
+              onError={(event) => {
+                event.currentTarget.style.visibility = 'hidden';
+              }}
             />
           </div>
         </div>

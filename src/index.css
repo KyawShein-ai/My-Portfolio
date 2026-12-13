@@ -11,15 +11,35 @@
   
   html {
     @apply scroll-smooth;
+    overflow-x: clip;
+    scroll-padding-top: 5rem;
   }
   
   body {
     background: linear-gradient(135deg, #0F0A1E 0%, #1A1232 50%, #241A3F 100%);
     @apply text-slate-50 antialiased;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-      'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+    font-family: system-ui, 'Segoe UI', 'Noto Sans Myanmar', 'Pyidaungsu', 'Myanmar Text', sans-serif;
+    line-height: 1.65;
+    overflow-x: clip;
+    text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  p {
+    line-height: 1.7;
+  }
+
+  /* Dates and hints were gray-500, which sits below readable contrast on this background. */
+  .text-gray-500 {
+    color: #94a3b8;
   }
   
   /* Custom scrollbar */
@@ -68,9 +88,20 @@
   }
 }
 
-/* Performance optimizations */
-img, video {
-  @apply max-w-full h-auto;
+/* Keep images inside their frames. Height stays with each component so aspect boxes do not collapse. */
+img,
+video {
+  max-width: 100%;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #c4b5fd;
+  outline-offset: 3px;
 }
 
 /* Reduce motion for accessibility */

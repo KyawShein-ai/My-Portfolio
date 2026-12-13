@@ -1,9 +1,8 @@
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { FileText, Code, Award, Calendar } from 'lucide-react';
 import { motion } from 'framer-motion';
-import AOS from 'aos';
-import 'aos/dist/aos.css';
 import DroppingPhoto from '../components/DroppingPhoto';
+import { readStoredArray } from '../utils/readStoredArray';
 
 const StatCard = memo(({ icon: Icon, value, label, delay }) => (
   <motion.div
@@ -21,17 +20,12 @@ const StatCard = memo(({ icon: Icon, value, label, delay }) => (
   </motion.div>
 ));
 
-const About = () => {
-  useEffect(() => {
-    AOS.init({
-      duration: 1000,
-      once: true,
-    });
-  }, []);
+StatCard.displayName = 'StatCard';
 
+const About = () => {
   const stats = useMemo(() => {
-    const storedProjects = JSON.parse(localStorage.getItem('projects') || '[]');
-    const storedCertificates = JSON.parse(localStorage.getItem('certificates') || '[]');
+    const storedProjects = readStoredArray('projects');
+    const storedCertificates = readStoredArray('certificates');
     const startYear = 2022;
     const currentYear = new Date().getFullYear();
     const experience = currentYear - startYear;
@@ -57,7 +51,7 @@ const About = () => {
           <h2 className="text-4xl md:text-5xl font-bold mb-4 gradient-text">
             About Me
           </h2>
-          <p className="text-gray-400 text-lg max-w-2xl mx-auto">
+          <p className="mx-auto max-w-2xl text-lg leading-relaxed text-gray-300">
             Passionate Developer Dedicated to Creating Exceptional Digital Experiences
           </p>
         </motion.div>
@@ -83,13 +77,13 @@ const About = () => {
             className="space-y-6"
           >
             <h3 className="text-3xl font-bold text-white">
-              Hello, I'm <span className="gradient-text">Kyaw Shein</span>
+              Hello, I&apos;m <span className="gradient-text">Kyaw Shein</span>
             </h3>
-            <p className="text-gray-400 leading-relaxed">
-            I'm a fourth-year Computer Science student at the University of Computer Studies (Monywa), currently in my  semester.
+            <p className="leading-relaxed text-gray-300">
+            I&apos;m a fourth-year Computer Science student at the University of Computer Studies (Monywa), currently in my  semester.
             I have experience building mobile and web applications using technologies such as HTML, CSS, Java, JavaScript, PHP, Reactive Native, Kotlin, C#, Flutter and Android development.
             </p>
-            <p className="text-gray-400 leading-relaxed">
+            <p className="leading-relaxed text-gray-300">
              Currently, I am focusing on Flutter to develop cross-platform mobile applications with clean UI and backend integration.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 pt-4">

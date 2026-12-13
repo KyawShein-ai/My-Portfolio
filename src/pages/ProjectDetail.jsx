@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../config/supabase';
 import { ArrowLeft, Github, Code, Layers, Star, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import AOS from 'aos';
+import { parseList, parseProjectImages } from '../utils/parseList';
 
 const ProjectDetail = () => {
   const { id } = useParams();
@@ -12,14 +12,6 @@ const ProjectDetail = () => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [fullScreenIndex, setFullScreenIndex] = useState(0);
-
-  // Initialize AOS
-  useEffect(() => {
-    AOS.init({
-      duration: 800,
-      once: true,
-    });
-  }, []);
 
   // Fetch project data
   useEffect(() => {
@@ -46,7 +38,7 @@ const ProjectDetail = () => {
   // Auto-scroll main carousel
   useEffect(() => {
     if (!project) return;
-    const images = parseImages(project);
+    const images = parseProjectImages(project);
     if (images.length <= 1) return;
     
     const interval = setInterval(() => {
@@ -59,7 +51,7 @@ const ProjectDetail = () => {
   // Auto-scroll fullscreen carousel
   useEffect(() => {
     if (!isFullScreen || !project) return;
-    const images = parseImages(project);
+    const images = parseProjectImages(project);
     if (images.length <= 1) return;
     
     const interval = setInterval(() => {
@@ -68,50 +60,6 @@ const ProjectDetail = () => {
 
     return () => clearInterval(interval);
   }, [isFullScreen, project]);
-
-  // Helper function to parse tech stack
-  const parseTechStack = (techStack) => {
-    if (!techStack) return [];
-    try {
-      return typeof techStack === 'string' ? JSON.parse(techStack) : techStack;
-    } catch (e) {
-      return techStack.split(',').map(t => t.trim());
-    }
-  };
-
-  // Helper function to parse features
-  const parseFeatures = (features) => {
-    if (!features) return [];
-    try {
-      return typeof features === 'string' ? JSON.parse(features) : features;
-    } catch (e) {
-      return features.split(',').map(f => f.trim());
-    }
-  };
-
-  // Helper function to parse images (could be single Img or Images array)
-  const parseImages = (project) => {
-    const images = [];
-    
-    // Check if there's an Images field (array of images)
-    if (project.Images) {
-      try {
-        const parsed = typeof project.Images === 'string' ? JSON.parse(project.Images) : project.Images;
-        images.push(...parsed);
-      } catch (e) {
-        // If parsing fails, try splitting by comma
-        const split = project.Images.split(',').map(img => img.trim()).filter(img => img);
-        images.push(...split);
-      }
-    }
-    
-    // If no Images array but has Img field, use that
-    if (images.length === 0 && project.Img) {
-      images.push(project.Img);
-    }
-    
-    return images;
-  };
 
   if (loading) {
     return (
@@ -136,9 +84,9 @@ const ProjectDetail = () => {
     );
   }
 
-  const techStack = parseTechStack(project.TechStack);
-  const features = parseFeatures(project.Features);
-  const images = parseImages(project);
+  const techStack = parseList(project.TechStack);
+  const features = parseList(project.Features);
+  const images = parseProjectImages(project);
 
   const nextImage = () => {
     setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
@@ -166,7 +114,7 @@ const ProjectDetail = () => {
   };
 
   return (
-    <div className="min-h-screen py-20 px-6 relative">
+    <div className="relative min-h-screen px-6 py-20 sm:px-8 lg:px-12">
       <div className="aurora-bg" />
       <div className="max-w-6xl mx-auto relative z-10">
         {/* Back Button */}
@@ -184,7 +132,7 @@ const ProjectDetail = () => {
           <h1 className="text-4xl md:text-5xl font-bold gradient-text mb-4" data-aos="fade-up">
             {project.Title}
           </h1>
-          <p className="text-gray-400 text-lg" data-aos="fade-up" data-aos-delay="100">
+          <p className="text-lg leading-relaxed text-gray-300" data-aos="fade-up" data-aos-delay="100">
             {project.Description}
           </p>
         </div>
@@ -208,8 +156,12 @@ const ProjectDetail = () => {
                   <img
                     src={images[currentImageIndex]}
                     alt={`${project.Title} - Image ${currentImageIndex + 1}`}
-                    className="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform duration-500"
+                    className="h-full w-full cursor-pointer object-cover transition-transform duration-500 hover:scale-105"
                     loading="eager"
+                    decoding="async"
+                    onError={(event) => {
+                      event.currentTarget.style.visibility = 'hidden';
+                    }}
                   />
                   
                   {/* Click to enlarge hint */}
@@ -264,7 +216,12 @@ const ProjectDetail = () => {
                     <img
                       src={img}
                       alt={`Thumbnail ${index + 1}`}
-                      className="w-full h-full object-cover"
+                      className="h-full w-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                      onError={(event) => {
+                        event.currentTarget.style.visibility = 'hidden';
+                      }}
                     />
                   </button>
                 ))}
@@ -462,7 +419,11 @@ const ProjectDetail = () => {
               <img
                 src={images[fullScreenIndex]}
                 alt={`${project.Title} - Fullscreen ${fullScreenIndex + 1}`}
-                className="w-full h-full object-contain rounded-xl"
+                className="mx-auto max-h-[70vh] w-full rounded-xl object-contain"
+                decoding="async"
+                onError={(event) => {
+                  event.currentTarget.style.visibility = 'hidden';
+                }}
               />
             </motion.div>
 
@@ -483,7 +444,12 @@ const ProjectDetail = () => {
                     <img
                       src={img}
                       alt={`Thumbnail ${index + 1}`}
-                      className="w-full h-full object-cover"
+                      className="h-full w-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                      onError={(event) => {
+                        event.currentTarget.style.visibility = 'hidden';
+                      }}
                     />
                   </button>
                 ))}

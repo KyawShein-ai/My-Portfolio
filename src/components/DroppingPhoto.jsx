@@ -158,7 +158,14 @@ const DroppingPhoto = () => {
                 <img
                   src="/profile.jpg"
                   alt="Kyaw Shein"
-                  className="w-full h-full object-cover transition-transform duration-500"
+                  className="h-full w-full object-cover transition-transform duration-500"
+                  width="640"
+                  height="800"
+                  loading="lazy"
+                  decoding="async"
+                  onError={(event) => {
+                    event.currentTarget.style.visibility = 'hidden';
+                  }}
                   style={{
                     transform: isHovered ? 'scale(1.05)' : 'scale(1)'
                   }}

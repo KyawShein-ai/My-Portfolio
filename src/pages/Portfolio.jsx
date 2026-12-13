@@ -1,10 +1,14 @@
 import { useState, useEffect, useCallback, memo } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../config/supabase';
-import { ExternalLink, Github, Code, Award, Boxes, Eye, ChevronDown } from 'lucide-react';
+import { Github, Code, Award, Boxes, Eye, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { parseList } from '../utils/parseList';
+import { readStoredArray } from '../utils/readStoredArray';
 
-const ProjectCard = memo(({ project, index }) => (
+const ProjectCard = memo(({ project, index }) => {
+  const techItems = parseList(project.TechStack);
+  return (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     whileInView={{ opacity: 1, y: 0 }}
@@ -16,9 +20,13 @@ const ProjectCard = memo(({ project, index }) => (
       {project.Img ? (
         <img
           src={project.Img}
-          alt={project.Title}
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+          alt={project.Title || 'Project'}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
           loading="lazy"
+          decoding="async"
+          onError={(event) => {
+            event.currentTarget.style.display = 'none';
+          }}
         />
       ) : (
         <div className="w-full h-full flex items-center justify-center">
@@ -32,34 +40,16 @@ const ProjectCard = memo(({ project, index }) => (
       </h3>
       <p className="text-gray-400 line-clamp-2">{project.Description}</p>
       
-      {project.TechStack && (
+      {techItems.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {(() => {
-            try {
-              const techArray = typeof project.TechStack === 'string' 
-                ? JSON.parse(project.TechStack) 
-                : project.TechStack;
-              return techArray.map((tech, i) => (
-                <span
-                  key={i}
-                  className="px-3 py-1 text-xs bg-blue-500/20 text-blue-300 rounded-full"
-                >
-                  {tech}
-                </span>
-              ));
-            } catch (e) {
-              // If parsing fails, try splitting by comma
-              const techArray = project.TechStack.split(',').map(t => t.trim());
-              return techArray.map((tech, i) => (
-                <span
-                  key={i}
-                  className="px-3 py-1 text-xs bg-blue-500/20 text-blue-300 rounded-full"
-                >
-                  {tech}
-                </span>
-              ));
-            }
-          })()}
+          {techItems.map((tech, i) => (
+            <span
+              key={i}
+              className="px-3 py-1 text-xs bg-blue-500/20 text-blue-300 rounded-full"
+            >
+              {tech}
+            </span>
+          ))}
         </div>
       )}
       
@@ -90,7 +80,10 @@ const ProjectCard = memo(({ project, index }) => (
       </div>
     </div>
   </motion.div>
-));
+  );
+});
+
+ProjectCard.displayName = 'ProjectCard';
 
 // Tech Stack Icons Data
 const techStacks = [
@@ -122,10 +115,14 @@ const TechStackCard = memo(({ stack }) => (
     className="glass-enhanced rounded-2xl p-6 transition-all duration-300 flex flex-col items-center justify-center gap-4 group card-hover"
   >
     <div className="w-16 h-16 flex items-center justify-center">
-      <img 
-        src={`/${stack.icon}`} 
+      <img
+        src={`/${stack.icon}`}
         alt={stack.language}
-        className="w-12 h-12 object-contain"
+        className="h-12 w-12 object-contain"
+        width="48"
+        height="48"
+        loading="lazy"
+        decoding="async"
         onError={(e) => {
           e.target.style.display = 'none';
           e.target.nextSibling.style.display = 'block';
@@ -139,6 +136,8 @@ const TechStackCard = memo(({ stack }) => (
   </motion.div>
 ));
 
+TechStackCard.displayName = 'TechStackCard';
+
 const CertificateCard = memo(({ img, index }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
@@ -150,11 +149,17 @@ const CertificateCard = memo(({ img, index }) => (
     <img
       src={img}
       alt={`Certificate ${index + 1}`}
-      className="w-full h-auto object-cover"
+      className="aspect-[4/3] w-full bg-black/20 object-contain"
       loading="lazy"
+      decoding="async"
+      onError={(event) => {
+        event.currentTarget.style.visibility = 'hidden';
+      }}
     />
   </motion.div>
 ));
+
+CertificateCard.displayName = 'CertificateCard';
 
 const Portfolio = () => {
   const [activeTab, setActiveTab] = useState('projects');
@@ -193,10 +198,10 @@ const Portfolio = () => {
       localStorage.setItem('certificates', JSON.stringify(certificatesResponse.data || []));
     } catch (error) {
       console.error('Error fetching data:', error);
-      const cachedProjects = localStorage.getItem('projects');
-      const cachedCertificates = localStorage.getItem('certificates');
-      if (cachedProjects) setProjects(JSON.parse(cachedProjects));
-      if (cachedCertificates) setCertificates(JSON.parse(cachedCertificates));
+      const cachedProjects = readStoredArray('projects');
+      const cachedCertificates = readStoredArray('certificates');
+      if (cachedProjects.length > 0) setProjects(cachedProjects);
+      if (cachedCertificates.length > 0) setCertificates(cachedCertificates);
     } finally {
       setLoading(false);
     }
@@ -220,8 +225,8 @@ const Portfolio = () => {
           <h2 className="text-4xl md:text-5xl font-bold gradient-text mb-4">
             Portfolio Showcase
           </h2>
-          <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-            Here are some of the projects I've built during my academic journey, showcasing my skills in web and software development.Each project reflects my growth, creativity, and commitment to continuous learning.
+          <p className="mx-auto max-w-2xl text-lg leading-relaxed text-gray-300">
+            Here are some of the projects I&apos;ve built during my academic journey, showcasing my skills in web and software development.Each project reflects my growth, creativity, and commitment to continuous learning.
           </p>
         </motion.div>
 

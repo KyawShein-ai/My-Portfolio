@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
 
 const navItems = [
@@ -14,34 +14,44 @@ const Navbar = () => {
     const [activeSection, setActiveSection] = useState("home");
 
     useEffect(() => {
+        let frame = 0;
         const handleScroll = () => {
-            setScrolled(window.scrollY > 20);
-            const sections = navItems.map(item => {
-                const section = document.querySelector(item.href);
-                if (section) {
-                    return {
-                        id: item.href.replace("#", ""),
-                        offset: section.offsetTop - 550,
-                        height: section.offsetHeight
-                    };
+            if (frame) return;
+            frame = window.requestAnimationFrame(() => {
+                frame = 0;
+                const nextScrolled = window.scrollY > 20;
+                setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
+
+                const sections = navItems.map(item => {
+                    const section = document.querySelector(item.href);
+                    if (section) {
+                        return {
+                            id: item.href.replace("#", ""),
+                            offset: section.offsetTop - 550,
+                            height: section.offsetHeight
+                        };
+                    }
+                    return null;
+                }).filter(Boolean);
+
+                const currentPosition = window.scrollY;
+                const active = sections.find(section =>
+                    currentPosition >= section.offset &&
+                    currentPosition < section.offset + section.height
+                );
+
+                if (active) {
+                    setActiveSection((prev) => (prev === active.id ? prev : active.id));
                 }
-                return null;
-            }).filter(Boolean);
-
-            const currentPosition = window.scrollY;
-            const active = sections.find(section => 
-                currentPosition >= section.offset && 
-                currentPosition < section.offset + section.height
-            );
-
-            if (active) {
-                setActiveSection(active.id);
-            }
+            });
         };
 
-        window.addEventListener("scroll", handleScroll);
+        window.addEventListener("scroll", handleScroll, { passive: true });
         handleScroll();
-        return () => window.removeEventListener("scroll", handleScroll);
+        return () => {
+            window.removeEventListener("scroll", handleScroll);
+            if (frame) window.cancelAnimationFrame(frame);
+        };
     }, []);
 
     useEffect(() => {
