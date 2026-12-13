@@ -12,16 +12,13 @@ const About = lazy(() => import('./pages/About'));
 const Portfolio = lazy(() => import('./pages/Portfolio'));
 const Contact = lazy(() => import('./pages/Contact'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
-const BlobClientUploadFeasibilityTest = lazy(
-  () => import('./pages/BlobClientUploadFeasibilityTest'),
-);
 const NotFound = lazy(() => import('./pages/NotFound'));
 
-// Lazy load heavy 3D components
-const AnimatedSphere = lazy(() => import('./components/AnimatedSphere'));
-const AnimatedSolarSystem = lazy(() => import('./components/AnimatedSolarSystem'));
-const AnimatedEarth = lazy(() => import('./components/AnimatedEarth'));
-const OrbitingSkills = lazy(() => import('./components/OrbitingSkills'));
+const SectionFallback = () => (
+  <div className="flex min-h-screen items-center justify-center" aria-hidden="true">
+    <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-700 border-t-emerald-500" />
+  </div>
+);
 
 const LandingPage = ({ showWelcome, setShowWelcome }) => {
   return (
@@ -36,10 +33,16 @@ const LandingPage = ({ showWelcome, setShowWelcome }) => {
         <div className="min-h-screen relative">
           <div className="aurora-bg" />
           <Navbar />
-          <Suspense fallback={<LoadingScreen />}>
+          <Suspense fallback={<SectionFallback />}>
             <Home />
+          </Suspense>
+          <Suspense fallback={<SectionFallback />}>
             <About />
+          </Suspense>
+          <Suspense fallback={<SectionFallback />}>
             <Portfolio />
+          </Suspense>
+          <Suspense fallback={<SectionFallback />}>
             <Contact />
           </Suspense>
           <footer className="py-6 text-center border-t border-white/10">
@@ -73,15 +76,6 @@ function App() {
           element={
             <Suspense fallback={<LoadingScreen />}>
               <ProjectDetail />
-            </Suspense>
-          }
-        />
-        {/* Temporary isolated feasibility harness — not linked from production UI */}
-        <Route
-          path="/__feasibility/blob-client-upload"
-          element={
-            <Suspense fallback={<LoadingScreen />}>
-              <BlobClientUploadFeasibilityTest />
             </Suspense>
           }
         />
