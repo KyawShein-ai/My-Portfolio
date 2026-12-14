@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import Swal from 'sweetalert2';
 import { supabase } from '../config/supabase';
 import { readStoredArray } from '../utils/readStoredArray';
+import { hideBrokenImage, safeImageSrc } from '../utils/safeUrl';
 
 // Custom TikTok Icon
 const TikTokIcon = ({ className }) => (
@@ -84,18 +85,16 @@ const CommentCard = memo(({ comment, index, isPinned }) => (
     <div className="flex items-start gap-4">
       {/* Profile Photo */}
       <div className="flex-shrink-0">
-        {comment.Photo ? (
+        {safeImageSrc(comment.Photo) ? (
           <img
-            src={comment.Photo}
+            src={safeImageSrc(comment.Photo)}
             alt={comment.Name || 'Comment'}
             className="h-12 w-12 rounded-full border-2 border-emerald-500/30 object-cover"
             width="48"
             height="48"
             loading="lazy"
             decoding="async"
-            onError={(event) => {
-              event.currentTarget.style.display = 'none';
-            }}
+            onError={hideBrokenImage}
           />
         ) : (
           <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-500 to-rose-500 flex items-center justify-center">
