@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../config/supabase';
 import { ArrowLeft, Github, Code, Layers, Star, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { parseList, parseProjectImages } from '../utils/parseList';
+import { hideBrokenImage, safeHttpUrl, safeImageSrc, showLoadedImage } from '../utils/safeUrl';
 
 const ProjectDetail = () => {
   const { id } = useParams();
@@ -15,51 +16,58 @@ const ProjectDetail = () => {
 
   // Fetch project data
   useEffect(() => {
+    let active = true;
+
     const fetchProject = async () => {
       try {
         const { data, error } = await supabase
           .from('projects')
-          .select('*')
+          .select('id, "Title", "Description", "Img", "Github", "TechStack", "Features", "Images"')
           .eq('id', id)
           .single();
 
         if (error) throw error;
-        setProject(data);
+        if (active) setProject(data);
       } catch (error) {
         console.error('Error fetching project:', error);
+        if (active) setProject(null);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchProject();
+    return () => {
+      active = false;
+    };
   }, [id]);
+
+  const images = useMemo(
+    () => parseProjectImages(project).map(safeImageSrc).filter(Boolean),
+    [project],
+  );
 
   // Auto-scroll main carousel
   useEffect(() => {
-    if (!project) return;
-    const images = parseProjectImages(project);
     if (images.length <= 1) return;
-    
+
     const interval = setInterval(() => {
       setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
     }, 3000);
 
     return () => clearInterval(interval);
-  }, [project]);
+  }, [images]);
 
   // Auto-scroll fullscreen carousel
   useEffect(() => {
-    if (!isFullScreen || !project) return;
-    const images = parseProjectImages(project);
-    if (images.length <= 1) return;
-    
+    if (!isFullScreen || images.length <= 1) return;
+
     const interval = setInterval(() => {
       setFullScreenIndex((prevIndex) => (prevIndex + 1) % images.length);
     }, 3000);
 
     return () => clearInterval(interval);
-  }, [isFullScreen, project]);
+  }, [isFullScreen, images]);
 
   if (loading) {
     return (
@@ -86,7 +94,7 @@ const ProjectDetail = () => {
 
   const techStack = parseList(project.TechStack);
   const features = parseList(project.Features);
-  const images = parseProjectImages(project);
+  const codeUrl = safeHttpUrl(project.Github);
 
   const nextImage = () => {
     setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
@@ -142,27 +150,25 @@ const ProjectDetail = () => {
           <div className="mb-12" data-aos="zoom-in" data-aos-delay="200">
             <div className="relative rounded-2xl overflow-hidden group">
               {/* Main Image Display */}
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentImageIndex}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.5 }}
-                  className="relative aspect-video"
-                  style={{ background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(16, 185, 129, 0.1))' }}
-                  onClick={() => openFullScreen(currentImageIndex)}
-                >
+              <div
+                className="relative aspect-video"
+                style={{ background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(16, 185, 129, 0.1))' }}
+                onClick={() => openFullScreen(currentImageIndex)}
+              >
+                {images.map((src, index) => (
                   <img
-                    src={images[currentImageIndex]}
-                    alt={`${project.Title} - Image ${currentImageIndex + 1}`}
-                    className="h-full w-full cursor-pointer object-cover transition-transform duration-500 hover:scale-105"
-                    loading="eager"
+                    key={`${src}-${index}`}
+                    src={src}
+                    alt={`${project.Title || 'Project'} - Image ${index + 1}`}
+                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${index === (images.length ? currentImageIndex % images.length : 0) ? 'cursor-pointer opacity-100' : 'pointer-events-none opacity-0'}`}
+                    width="1280"
+                    height="720"
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    fetchPriority={index === 0 ? 'high' : 'low'}
                     decoding="async"
-                    onError={(event) => {
-                      event.currentTarget.style.visibility = 'hidden';
-                    }}
+                    onError={hideBrokenImage}
                   />
+                ))}
                   
                   {/* Click to enlarge hint */}
                   <div className="absolute inset-0 bg-black/0 hover:bg-black/30 transition-all duration-300 flex items-center justify-center cursor-pointer">
@@ -170,8 +176,7 @@ const ProjectDetail = () => {
                       Click to enlarge
                     </span>
                   </div>
-                </motion.div>
-              </AnimatePresence>
+              </div>
 
               {/* Navigation Arrows - Only show if multiple images */}
               {images.length > 1 && (
@@ -217,11 +222,11 @@ const ProjectDetail = () => {
                       src={img}
                       alt={`Thumbnail ${index + 1}`}
                       className="h-full w-full object-cover"
+                      width="80"
+                      height="80"
                       loading="lazy"
                       decoding="async"
-                      onError={(event) => {
-                        event.currentTarget.style.visibility = 'hidden';
-                      }}
+                      onError={hideBrokenImage}
                     />
                   </button>
                 ))}
@@ -286,9 +291,9 @@ const ProjectDetail = () => {
 
         {/* Action Buttons */}
         <div className="flex flex-wrap gap-4 mb-12" data-aos="fade-up">
-          {project.Github && (
+          {codeUrl && (
             <a
-              href={project.Github}
+              href={codeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="px-6 py-3 rounded-lg font-medium hover:scale-105 transition-all flex items-center gap-2 text-white"
@@ -407,25 +412,19 @@ const ProjectDetail = () => {
             )}
 
             {/* Main Image - Smaller Size */}
-            <motion.div
-              key={fullScreenIndex}
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="max-w-4xl max-h-[70vh] w-full mx-auto"
-              onClick={(e) => e.stopPropagation()}
+            <div
+              className="mx-auto w-full max-h-[70vh] max-w-4xl"
+              onClick={(event) => event.stopPropagation()}
             >
               <img
-                src={images[fullScreenIndex]}
-                alt={`${project.Title} - Fullscreen ${fullScreenIndex + 1}`}
+                src={images[fullScreenIndex] || ''}
+                alt={`${project.Title || 'Project'} - Fullscreen ${fullScreenIndex + 1}`}
                 className="mx-auto max-h-[70vh] w-full rounded-xl object-contain"
                 decoding="async"
-                onError={(event) => {
-                  event.currentTarget.style.visibility = 'hidden';
-                }}
+                onLoad={showLoadedImage}
+                onError={hideBrokenImage}
               />
-            </motion.div>
+            </div>
 
             {/* Thumbnail Strip at bottom */}
             {images.length > 1 && (
@@ -445,11 +444,11 @@ const ProjectDetail = () => {
                       src={img}
                       alt={`Thumbnail ${index + 1}`}
                       className="h-full w-full object-cover"
+                      width="80"
+                      height="80"
                       loading="lazy"
                       decoding="async"
-                      onError={(event) => {
-                        event.currentTarget.style.visibility = 'hidden';
-                      }}
+                      onError={hideBrokenImage}
                     />
                   </button>
                 ))}

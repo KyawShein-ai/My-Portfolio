@@ -5,9 +5,12 @@ import { Github, Code, Award, Boxes, Eye, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { parseList } from '../utils/parseList';
 import { readStoredArray } from '../utils/readStoredArray';
+import { hideBrokenImage, safeHttpUrl, safeImageSrc } from '../utils/safeUrl';
 
 const ProjectCard = memo(({ project, index }) => {
   const techItems = parseList(project.TechStack);
+  const imageSrc = safeImageSrc(project.Img);
+  const codeUrl = safeHttpUrl(project.Github);
   return (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
@@ -17,16 +20,17 @@ const ProjectCard = memo(({ project, index }) => {
     className="glass-enhanced rounded-2xl overflow-hidden transition-all duration-300 group card-hover"
   >
     <div className="aspect-video overflow-hidden" style={{ background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(16, 185, 129, 0.1))' }}>
-      {project.Img ? (
+      {imageSrc ? (
         <img
-          src={project.Img}
+          src={imageSrc}
           alt={project.Title || 'Project'}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-          loading="lazy"
+          width="640"
+          height="360"
+          loading={index < 2 ? 'eager' : 'lazy'}
+          fetchPriority={index === 0 ? 'high' : 'auto'}
           decoding="async"
-          onError={(event) => {
-            event.currentTarget.style.display = 'none';
-          }}
+          onError={hideBrokenImage}
         />
       ) : (
         <div className="w-full h-full flex items-center justify-center">
@@ -65,9 +69,9 @@ const ProjectCard = memo(({ project, index }) => {
         </Link>
         
         {/* Code button */}
-        {project.Github && (
+        {codeUrl && (
           <a
-            href={project.Github}
+            href={codeUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="flex-1 px-4 py-2 glass-enhanced rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2"
@@ -138,7 +142,10 @@ const TechStackCard = memo(({ stack }) => (
 
 TechStackCard.displayName = 'TechStackCard';
 
-const CertificateCard = memo(({ img, index }) => (
+const CertificateCard = memo(({ img, index }) => {
+  const imageSrc = safeImageSrc(img);
+  if (!imageSrc) return null;
+  return (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     whileInView={{ opacity: 1, y: 0 }}
@@ -147,17 +154,18 @@ const CertificateCard = memo(({ img, index }) => (
     className="glass rounded-2xl overflow-hidden hover:bg-white/10 transition-all duration-300"
   >
     <img
-      src={img}
+      src={imageSrc}
       alt={`Certificate ${index + 1}`}
       className="aspect-[4/3] w-full bg-black/20 object-contain"
+      width="640"
+      height="480"
       loading="lazy"
       decoding="async"
-      onError={(event) => {
-        event.currentTarget.style.visibility = 'hidden';
-      }}
+      onError={hideBrokenImage}
     />
   </motion.div>
-));
+  );
+});
 
 CertificateCard.displayName = 'CertificateCard';
 
@@ -181,34 +189,41 @@ const Portfolio = () => {
     setIsDropdownOpen(false);
   };
 
-  const fetchData = useCallback(async () => {
+  const fetchData = useCallback(async (isCurrent) => {
     try {
       const [projectsResponse, certificatesResponse] = await Promise.all([
-        supabase.from('projects').select('*').order('id', { ascending: false }),
-        supabase.from('certificates').select('*').order('id', { ascending: false }),
+        supabase.from('projects').select('id, "Title", "Description", "Img", "TechStack", "Github"').order('id', { ascending: false }),
+        supabase.from('certificates').select('id, "Img"').order('id', { ascending: false }),
       ]);
 
       if (projectsResponse.error) throw projectsResponse.error;
       if (certificatesResponse.error) throw certificatesResponse.error;
+      if (!isCurrent()) return;
 
-      setProjects(projectsResponse.data || []);
-      setCertificates(certificatesResponse.data || []);
-      
-      localStorage.setItem('projects', JSON.stringify(projectsResponse.data || []));
-      localStorage.setItem('certificates', JSON.stringify(certificatesResponse.data || []));
+      const nextProjects = projectsResponse.data || [];
+      const nextCertificates = certificatesResponse.data || [];
+      setProjects(nextProjects);
+      setCertificates(nextCertificates);
+      localStorage.setItem('projects', JSON.stringify(nextProjects));
+      localStorage.setItem('certificates', JSON.stringify(nextCertificates));
     } catch (error) {
       console.error('Error fetching data:', error);
+      if (!isCurrent()) return;
       const cachedProjects = readStoredArray('projects');
       const cachedCertificates = readStoredArray('certificates');
       if (cachedProjects.length > 0) setProjects(cachedProjects);
       if (cachedCertificates.length > 0) setCertificates(cachedCertificates);
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchData();
+    let active = true;
+    fetchData(() => active);
+    return () => {
+      active = false;
+    };
   }, [fetchData]);
 
   return (
