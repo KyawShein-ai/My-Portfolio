@@ -103,7 +103,7 @@ const Navbar = () => {
                                 backgroundClip: 'text'
                             }}
                         >
-                            KYANSHEIN
+                            KYAWSHEIN
                         </a>
                     </div>
         
