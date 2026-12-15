@@ -4,6 +4,8 @@ import { useEffect, useState, useRef } from 'react';
 const DroppingPhoto = () => {
   const [startAnimation, setStartAnimation] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [inView, setInView] = useState(true);
+  const [prefersCoarse] = useState(() => window.matchMedia('(pointer: coarse)').matches);
   const containerRef = useRef(null);
   
   // Mouse tracking
@@ -37,9 +39,20 @@ const DroppingPhoto = () => {
     return () => clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    const node = containerRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: '120px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   // Enhanced mouse move handler for more responsive tracking
   const handleMouseMove = (e) => {
-    if (!containerRef.current) return;
+    if (prefersCoarse || !containerRef.current) return;
     
     const rect = containerRef.current.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
@@ -88,8 +101,8 @@ const DroppingPhoto = () => {
           <div className="absolute left-0 top-0 w-0.5 h-full bg-gradient-to-b from-gold-300 to-gold-500 rounded-full" />
           {/* String Shine Effect */}
           <motion.div
-            animate={{ opacity: [0.3, 0.7, 0.3] }}
-            transition={{ duration: 2, repeat: Infinity }}
+            animate={inView ? { opacity: [0.3, 0.7, 0.3] } : { opacity: 0.4 }}
+            transition={inView ? { duration: 2, repeat: Infinity } : { duration: 0.2 }}
             className="absolute left-0.5 top-0 w-px h-full bg-emerald-200/60 rounded-full"
           />
         </div>
@@ -106,7 +119,7 @@ const DroppingPhoto = () => {
           stiffness: 80,
           damping: 12
         }}
-        style={{
+        style={prefersCoarse ? undefined : {
           x: springX,
           y: springY,
           rotateX: springRotateX,
@@ -120,21 +133,21 @@ const DroppingPhoto = () => {
       >
         {/* Enhanced Floating Animation */}
         <motion.div
-          animate={{
+          animate={inView ? {
             y: [-8, 8, -8],
             rotateZ: [-2, 2, -2],
             x: [-3, 3, -3]
-          }}
-          transition={{
+          } : { y: 0, rotateZ: 0, x: 0 }}
+          transition={inView ? {
             duration: 6,
             repeat: Infinity,
             ease: "easeInOut",
             times: [0, 0.5, 1]
-          }}
+          } : { duration: 0.2 }}
         >
           {/* Photo Frame with Enhanced 3D Effect */}
           <motion.div
-            whileHover={{ 
+            whileHover={prefersCoarse ? undefined : {
               scale: 1.08,
               rotateZ: 2,
               transition: { type: "spring", stiffness: 400, damping: 10 }
@@ -207,8 +220,8 @@ const DroppingPhoto = () => {
                     {/* Shine effect on name tag */}
                     <motion.div
                       className="absolute inset-0 bg-gradient-to-r from-transparent via-emerald-300/15 to-transparent rounded-lg"
-                      animate={{ x: [-100, 200] }}
-                      transition={{ duration: 3, repeat: Infinity, delay: 3 }}
+                      animate={inView ? { x: [-100, 200] } : { x: 0 }}
+                      transition={inView ? { duration: 3, repeat: Infinity, delay: 3 } : { duration: 0.2 }}
                     />
                   </div>
                 </motion.div>

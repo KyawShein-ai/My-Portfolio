@@ -217,9 +217,18 @@ summary:focus-visible {
 }
 
 @media (max-width: 767px) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .gradient-text {
+    animation: none;
+  }
+
   .glass,
   .glass-enhanced {
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: rgba(22, 16, 42, 0.9);
   }
 }

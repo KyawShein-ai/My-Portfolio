@@ -12,6 +12,14 @@ const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const [activeSection, setActiveSection] = useState("home");
+    const [isCompact, setIsCompact] = useState(() => window.matchMedia('(max-width: 767px)').matches);
+
+    useEffect(() => {
+        const media = window.matchMedia('(max-width: 767px)');
+        const onChange = () => setIsCompact(media.matches);
+        media.addEventListener('change', onChange);
+        return () => media.removeEventListener('change', onChange);
+    }, []);
 
     useEffect(() => {
         let frame = 0;
@@ -21,28 +29,6 @@ const Navbar = () => {
                 frame = 0;
                 const nextScrolled = window.scrollY > 20;
                 setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
-
-                const sections = navItems.map(item => {
-                    const section = document.querySelector(item.href);
-                    if (section) {
-                        return {
-                            id: item.href.replace("#", ""),
-                            offset: section.offsetTop - 550,
-                            height: section.offsetHeight
-                        };
-                    }
-                    return null;
-                }).filter(Boolean);
-
-                const currentPosition = window.scrollY;
-                const active = sections.find(section =>
-                    currentPosition >= section.offset &&
-                    currentPosition < section.offset + section.height
-                );
-
-                if (active) {
-                    setActiveSection((prev) => (prev === active.id ? prev : active.id));
-                }
             });
         };
 
@@ -51,6 +37,45 @@ const Navbar = () => {
         return () => {
             window.removeEventListener("scroll", handleScroll);
             if (frame) window.cancelAnimationFrame(frame);
+        };
+    }, []);
+
+    useEffect(() => {
+        if (typeof IntersectionObserver === 'undefined') return undefined;
+        let sectionObserver;
+        const visible = new Map();
+        const watchSections = () => {
+            const sections = navItems
+                .map((item) => document.querySelector(item.href))
+                .filter(Boolean);
+            if (sections.length < navItems.length) return false;
+            sectionObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    visible.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+                });
+                let bestId = '';
+                let bestRatio = 0;
+                visible.forEach((ratio, id) => {
+                    if (ratio > bestRatio) {
+                        bestRatio = ratio;
+                        bestId = id;
+                    }
+                });
+                if (bestId) setActiveSection((prev) => (prev === bestId ? prev : bestId));
+            }, { rootMargin: '-20% 0px -55% 0px', threshold: [0.15, 0.4, 0.75] });
+            sections.forEach((section) => sectionObserver.observe(section));
+            return true;
+        };
+
+        if (watchSections()) return () => sectionObserver.disconnect();
+
+        const domObserver = new MutationObserver(() => {
+            if (watchSections()) domObserver.disconnect();
+        });
+        domObserver.observe(document.body, { childList: true, subtree: true });
+        return () => {
+            domObserver.disconnect();
+            if (sectionObserver) sectionObserver.disconnect();
         };
     }, []);
 
@@ -77,14 +102,15 @@ const Navbar = () => {
 
     return (
         <nav
-            className={`fixed w-full top-0 z-50 transition-all duration-500`}
+            className="fixed top-0 z-50 w-full transition-colors duration-300"
             style={{
-                backgroundColor: isOpen 
-                    ? '#1A1232' 
-                    : scrolled 
-                    ? 'rgba(26, 18, 50, 0.8)' 
+                backgroundColor: isOpen
+                    ? '#1A1232'
+                    : scrolled
+                    ? (isCompact ? 'rgba(26, 18, 50, 0.96)' : 'rgba(26, 18, 50, 0.8)')
                     : 'transparent',
-                backdropFilter: scrolled ? 'blur(20px) saturate(180%)' : 'none',
+                backdropFilter: scrolled && !isCompact ? 'blur(12px)' : 'none',
+                WebkitBackdropFilter: scrolled && !isCompact ? 'blur(12px)' : 'none',
                 borderBottom: scrolled ? '1px solid rgba(139, 92, 246, 0.1)' : 'none'
             }}
         >
