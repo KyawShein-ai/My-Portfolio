@@ -13,6 +13,8 @@ const ProjectDetail = () => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [fullScreenIndex, setFullScreenIndex] = useState(0);
+  const [visibleThumbCount, setVisibleThumbCount] = useState(0);
+  const [painted, setPainted] = useState({ projectId: null, slides: [] });
 
   // Fetch project data
   useEffect(() => {
@@ -46,6 +48,49 @@ const ProjectDetail = () => {
     () => parseProjectImages(project).map(safeImageSrc).filter(Boolean),
     [project],
   );
+
+  const activeIndex = images.length ? currentImageIndex % images.length : 0;
+  const upcomingIndex = images.length > 1 ? (activeIndex + 1) % images.length : activeIndex;
+  const currentSrc = images[activeIndex] || '';
+  let paintedSlides = painted.slides;
+  if (painted.projectId !== id) {
+    paintedSlides = currentSrc ? [currentSrc] : [];
+    setPainted({ projectId: id, slides: paintedSlides });
+  } else if (currentSrc && painted.slides[painted.slides.length - 1] !== currentSrc) {
+    paintedSlides = [...painted.slides, currentSrc].slice(-2);
+    setPainted({ projectId: id, slides: paintedSlides });
+  } else if (!currentSrc && painted.slides.length > 0) {
+    paintedSlides = [];
+    setPainted({ projectId: id, slides: [] });
+  }
+
+  useEffect(() => {
+    setVisibleThumbCount(images.length ? 1 : 0);
+  }, [images]);
+
+  useEffect(() => {
+    if (visibleThumbCount >= images.length) return undefined;
+    const timer = window.setTimeout(() => {
+      setVisibleThumbCount((count) => Math.min(count + 1, images.length));
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [visibleThumbCount, images.length]);
+
+  useEffect(() => {
+    if (images.length < 2) return undefined;
+    const upcoming = new Image();
+    upcoming.decoding = 'async';
+    upcoming.src = images[upcomingIndex];
+    return undefined;
+  }, [images, upcomingIndex]);
+
+  useEffect(() => {
+    if (!isFullScreen || images.length < 2) return undefined;
+    const upcoming = new Image();
+    upcoming.decoding = 'async';
+    upcoming.src = images[(fullScreenIndex + 1) % images.length];
+    return undefined;
+  }, [isFullScreen, fullScreenIndex, images]);
 
   // Auto-scroll main carousel
   useEffect(() => {
@@ -147,7 +192,7 @@ const ProjectDetail = () => {
 
         {/* Project Image Carousel */}
         {images.length > 0 && (
-          <div className="mb-12" data-aos="zoom-in" data-aos-delay="200">
+          <div className="mb-12" data-aos="fade-up" data-aos-delay="200">
             <div className="relative rounded-2xl overflow-hidden group">
               {/* Main Image Display */}
               <div
@@ -155,16 +200,16 @@ const ProjectDetail = () => {
                 style={{ background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(16, 185, 129, 0.1))' }}
                 onClick={() => openFullScreen(currentImageIndex)}
               >
-                {images.map((src, index) => (
+                {paintedSlides.map((src) => (
                   <img
-                    key={`${src}-${index}`}
+                    key={src}
                     src={src}
-                    alt={`${project.Title || 'Project'} - Image ${index + 1}`}
-                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${index === (images.length ? currentImageIndex % images.length : 0) ? 'cursor-pointer opacity-100' : 'pointer-events-none opacity-0'}`}
+                    alt={`${project.Title || 'Project'} - Image ${activeIndex + 1}`}
+                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${src === currentSrc ? 'z-10 cursor-pointer opacity-100' : 'pointer-events-none opacity-0'}`}
                     width="1280"
                     height="720"
-                    loading={index === 0 ? 'eager' : 'lazy'}
-                    fetchPriority={index === 0 ? 'high' : 'low'}
+                    loading={src === currentSrc ? 'eager' : 'lazy'}
+                    fetchPriority={src === currentSrc ? 'high' : 'low'}
                     decoding="async"
                     onError={hideBrokenImage}
                   />
@@ -218,16 +263,21 @@ const ProjectDetail = () => {
                       opacity: index === currentImageIndex ? 1 : 0.6
                     }}
                   >
-                    <img
-                      src={img}
-                      alt={`Thumbnail ${index + 1}`}
-                      className="h-full w-full object-cover"
-                      width="80"
-                      height="80"
-                      loading="lazy"
-                      decoding="async"
-                      onError={hideBrokenImage}
-                    />
+                    {index < visibleThumbCount ? (
+                      <img
+                        src={img}
+                        alt={`Thumbnail ${index + 1}`}
+                        className="h-full w-full object-cover"
+                        width="80"
+                        height="80"
+                        loading="lazy"
+                        decoding="async"
+                        fetchPriority="low"
+                        onError={hideBrokenImage}
+                      />
+                    ) : (
+                      <span className="block h-full w-full bg-white/5" aria-hidden="true" />
+                    )}
                   </button>
                 ))}
               </div>
@@ -238,7 +288,7 @@ const ProjectDetail = () => {
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
           <div 
-            className="glass-enhanced p-6 rounded-xl transition-all card-hover"
+            className="glass-enhanced p-6 rounded-xl card-hover"
             style={{ border: '1px solid rgba(139, 92, 246, 0.2)' }}
             data-aos="fade-up"
             data-aos-delay="100"
@@ -255,7 +305,7 @@ const ProjectDetail = () => {
           </div>
 
           <div 
-            className="glass-enhanced p-6 rounded-xl transition-all card-hover"
+            className="glass-enhanced p-6 rounded-xl card-hover"
             style={{ border: '1px solid rgba(139, 92, 246, 0.2)' }}
             data-aos="fade-up"
             data-aos-delay="200"
@@ -272,7 +322,7 @@ const ProjectDetail = () => {
           </div>
 
           <div 
-            className="glass-enhanced p-6 rounded-xl transition-all card-hover"
+            className="glass-enhanced p-6 rounded-xl card-hover"
             style={{ border: '1px solid rgba(139, 92, 246, 0.2)' }}
             data-aos="fade-up"
             data-aos-delay="300"
@@ -440,16 +490,21 @@ const ProjectDetail = () => {
                       opacity: index === fullScreenIndex ? 1 : 0.5
                     }}
                   >
-                    <img
-                      src={img}
-                      alt={`Thumbnail ${index + 1}`}
-                      className="h-full w-full object-cover"
-                      width="80"
-                      height="80"
-                      loading="lazy"
-                      decoding="async"
-                      onError={hideBrokenImage}
-                    />
+                    {index < visibleThumbCount ? (
+                      <img
+                        src={img}
+                        alt={`Thumbnail ${index + 1}`}
+                        className="h-full w-full object-cover"
+                        width="80"
+                        height="80"
+                        loading="lazy"
+                        decoding="async"
+                        fetchPriority="low"
+                        onError={hideBrokenImage}
+                      />
+                    ) : (
+                      <span className="block h-full w-full bg-white/5" aria-hidden="true" />
+                    )}
                   </button>
                 ))}
               </div>

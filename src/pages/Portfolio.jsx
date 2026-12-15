@@ -15,20 +15,20 @@ const ProjectCard = memo(({ project, index }) => {
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     whileInView={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.5, delay: index * 0.1 }}
-    viewport={{ once: true }}
-    className="glass-enhanced rounded-2xl overflow-hidden transition-all duration-300 group card-hover"
+    transition={{ duration: 0.4, delay: Math.min(index, 2) * 0.05 }}
+    viewport={{ once: true, margin: '80px' }}
+    className="glass-enhanced rounded-2xl overflow-hidden group card-hover"
   >
     <div className="aspect-video overflow-hidden" style={{ background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(16, 185, 129, 0.1))' }}>
       {imageSrc ? (
         <img
           src={imageSrc}
           alt={project.Title || 'Project'}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+          className="project-cover h-full w-full object-cover"
           width="640"
           height="360"
-          loading={index < 2 ? 'eager' : 'lazy'}
-          fetchPriority={index === 0 ? 'high' : 'auto'}
+          loading={index === 0 ? 'eager' : 'lazy'}
+          fetchPriority={index === 0 ? 'high' : 'low'}
           decoding="async"
           onError={hideBrokenImage}
         />
@@ -116,7 +116,7 @@ const TechStackCard = memo(({ stack }) => (
     initial={{ opacity: 0, scale: 0.8 }}
     whileInView={{ opacity: 1, scale: 1 }}
     viewport={{ once: true }}
-    className="glass-enhanced rounded-2xl p-6 transition-all duration-300 flex flex-col items-center justify-center gap-4 group card-hover"
+    className="glass-enhanced rounded-2xl p-6 flex flex-col items-center justify-center gap-4 group card-hover"
   >
     <div className="w-16 h-16 flex items-center justify-center">
       <img
@@ -149,9 +149,9 @@ const CertificateCard = memo(({ img, index }) => {
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     whileInView={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.5, delay: index * 0.1 }}
-    viewport={{ once: true }}
-    className="glass rounded-2xl overflow-hidden hover:bg-white/10 transition-all duration-300"
+    transition={{ duration: 0.4, delay: Math.min(index, 2) * 0.05 }}
+    viewport={{ once: true, margin: '80px' }}
+    className="glass rounded-2xl overflow-hidden hover:bg-white/10 transition-colors duration-300"
   >
     <img
       src={imageSrc}
