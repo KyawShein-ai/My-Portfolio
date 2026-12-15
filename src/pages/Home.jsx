@@ -89,10 +89,10 @@ const Home = () => {
     >
       {/* Floating orbs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-        <div className="absolute top-1/4 -left-48 w-96 h-96 rounded-full blur-3xl animate-pulse-slow" 
+        <div className="absolute top-1/4 -left-48 w-96 h-96 rounded-full blur-3xl opacity-80"
              style={{ background: 'radial-gradient(circle, rgba(139, 92, 246, 0.2), transparent)' }}></div>
-        <div className="absolute bottom-1/4 -right-48 w-96 h-96 rounded-full blur-3xl animate-pulse-slow" 
-             style={{ background: 'radial-gradient(circle, rgba(16, 185, 129, 0.15), transparent)', animationDelay: '1s' }}></div>
+        <div className="absolute bottom-1/4 -right-48 w-96 h-96 rounded-full blur-3xl opacity-80"
+             style={{ background: 'radial-gradient(circle, rgba(16, 185, 129, 0.15), transparent)' }}></div>
       </div>
 
       <div className="max-w-7xl mx-auto w-full relative z-10">

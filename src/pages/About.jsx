@@ -10,7 +10,7 @@ const StatCard = memo(({ icon: Icon, value, label, delay }) => (
     whileInView={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.5, delay }}
     viewport={{ once: true }}
-    className="glass-enhanced rounded-2xl p-6 transition-all duration-300 group card-hover"
+    className="glass-enhanced rounded-2xl p-6 group card-hover"
   >
     <div className="flex items-center justify-between mb-4">
       <Icon className="w-12 h-12 group-hover:scale-110 transition-transform" style={{ color: '#8B5CF6' }} />

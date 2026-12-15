@@ -146,10 +146,10 @@ const DroppingPhoto = () => {
             }}
           >
             {/* Frame Shadow (3D Depth) */}
-            <div className="absolute inset-0 bg-black/40 rounded-2xl transform translate-x-2 translate-y-2 blur-xl" />
+            <div className="absolute inset-0 translate-x-2 translate-y-2 rounded-2xl bg-black/40 shadow-lg" />
             
             {/* Main Photo Frame */}
-            <div className="relative w-full h-full bg-gradient-to-br from-emerald-500/20 to-rose-500/10 backdrop-blur-sm rounded-2xl p-4 shadow-2xl border border-emerald-300/20 transform-gpu">
+            <div className="relative h-full w-full rounded-2xl border border-emerald-300/20 bg-gradient-to-br from-emerald-500/25 to-rose-500/15 p-4 shadow-xl transform-gpu">
               {/* Frame Inner Shadow */}
               <div className="absolute inset-3 rounded-xl shadow-inner bg-gradient-to-br from-emerald-900/10 to-transparent" />
               
@@ -181,22 +181,14 @@ const DroppingPhoto = () => {
                   animate={isHovered ? { opacity: 0.6 } : { opacity: 0.2 }}
                   transition={{ duration: 0.4 }}
                 >
-                  <motion.div 
-                    className="absolute w-40 h-40 bg-gradient-radial from-emerald-300/40 via-gold-200/20 to-transparent rounded-full blur-2xl"
+                  <motion.div
+                    className="absolute h-40 w-40 rounded-full bg-gradient-radial from-emerald-300/40 via-gold-200/20 to-transparent"
                     style={{
                       left: springRotateY,
                       top: springRotateX,
                       x: '50%',
                       y: '50%',
                       transform: 'translate(-50%, -50%)'
-                    }}
-                    animate={{
-                      scale: isHovered ? [1, 1.2, 1] : [0.8, 1, 0.8]
-                    }}
-                    transition={{
-                      duration: 2,
-                      repeat: Infinity,
-                      ease: "easeInOut"
                     }}
                   />
                 </motion.div>
@@ -209,7 +201,7 @@ const DroppingPhoto = () => {
                   className="absolute bottom-4 left-4 right-4"
                   style={{ transform: 'translateZ(10px)' }}
                 >
-                  <div className="bg-black/70 backdrop-blur-md rounded-lg p-4 border border-emerald-300/20 shadow-xl">
+                  <div className="rounded-lg border border-emerald-300/20 bg-black/80 p-4 shadow-lg">
                     <h3 className="text-white font-bold text-xl mb-1">Kyaw Shein</h3>
                     <p className="text-emerald-300 text-sm font-medium">Mobile Dev (Junior)</p>
                     {/* Shine effect on name tag */}
