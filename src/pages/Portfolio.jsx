@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback, memo } from 'react';
+import { useState, useEffect, useCallback, useRef, memo } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../config/supabase';
-import { Github, Code, Award, Boxes, Eye, ChevronDown } from 'lucide-react';
+import { Github, Code, Award, Boxes, Eye, ChevronDown, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { parseList } from '../utils/parseList';
 import { readStoredArray } from '../utils/readStoredArray';
@@ -142,7 +142,7 @@ const TechStackCard = memo(({ stack }) => (
 
 TechStackCard.displayName = 'TechStackCard';
 
-const CertificateCard = memo(({ img, index }) => {
+const CertificateCard = memo(({ img, index, onPreview }) => {
   const imageSrc = safeImageSrc(img);
   if (!imageSrc) return null;
   return (
@@ -153,16 +153,23 @@ const CertificateCard = memo(({ img, index }) => {
     viewport={{ once: true, margin: '80px' }}
     className="glass rounded-2xl overflow-hidden hover:bg-white/10 transition-colors duration-300"
   >
-    <img
-      src={imageSrc}
-      alt={`Certificate ${index + 1}`}
-      className="aspect-[4/3] w-full bg-black/20 object-contain"
-      width="640"
-      height="480"
-      loading="lazy"
-      decoding="async"
-      onError={hideBrokenImage}
-    />
+    <button
+      type="button"
+      onClick={() => onPreview(imageSrc)}
+      className="block w-full cursor-zoom-in"
+      aria-label={`Enlarge certificate ${index + 1}`}
+    >
+      <img
+        src={imageSrc}
+        alt={`Certificate ${index + 1}`}
+        className="aspect-[4/3] w-full bg-black/20 object-contain"
+        width="640"
+        height="480"
+        loading="lazy"
+        decoding="async"
+        onError={hideBrokenImage}
+      />
+    </button>
   </motion.div>
   );
 });
@@ -175,6 +182,8 @@ const Portfolio = () => {
   const [projects, setProjects] = useState([]);
   const [certificates, setCertificates] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [previewSrc, setPreviewSrc] = useState('');
+  const closePreviewRef = useRef(null);
 
   const tabs = [
     { id: 'projects', label: 'Projects', icon: Code },
@@ -187,7 +196,12 @@ const Portfolio = () => {
   const handleTabChange = (tabId) => {
     setActiveTab(tabId);
     setIsDropdownOpen(false);
+    setPreviewSrc('');
   };
+
+  const openCertificate = useCallback((src) => {
+    if (src) setPreviewSrc(src);
+  }, []);
 
   const fetchData = useCallback(async (isCurrent) => {
     try {
@@ -225,6 +239,21 @@ const Portfolio = () => {
       active = false;
     };
   }, [fetchData]);
+
+  useEffect(() => {
+    if (!previewSrc) return undefined;
+    const onKey = (event) => {
+      if (event.key === 'Escape') setPreviewSrc('');
+    };
+    document.addEventListener('keydown', onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closePreviewRef.current?.focus();
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [previewSrc]);
 
   return (
     <section id="portfolio" className="min-h-screen py-20 px-6 sm:px-8 lg:px-12 relative z-10">
@@ -396,7 +425,7 @@ const Portfolio = () => {
                   ) : certificates.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6">
                       {certificates.map((cert, index) => (
-                        <CertificateCard key={cert.id} img={cert.Img} index={index} />
+                        <CertificateCard key={cert.id} img={cert.Img} index={index} onPreview={openCertificate} />
                       ))}
                     </div>
                   ) : (
@@ -429,6 +458,33 @@ const Portfolio = () => {
           </div>
         </div>
       </div>
+      {previewSrc && (
+        <div
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Certificate preview"
+          onClick={() => setPreviewSrc('')}
+        >
+          <button
+            ref={closePreviewRef}
+            type="button"
+            onClick={() => setPreviewSrc('')}
+            className="absolute right-4 top-4 rounded-full bg-white/10 p-3 text-white"
+            aria-label="Close certificate preview"
+          >
+            <X className="h-6 w-6" />
+          </button>
+          <img
+            src={previewSrc}
+            alt="Certificate preview"
+            className="max-h-[85vh] max-w-full object-contain"
+            decoding="async"
+            onClick={(event) => event.stopPropagation()}
+            onError={hideBrokenImage}
+          />
+        </div>
+      )}
     </section>
   );
 };
