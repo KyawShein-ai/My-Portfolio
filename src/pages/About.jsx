@@ -87,7 +87,7 @@ const About = () => {
              Currently, I am focusing on Flutter to develop cross-platform mobile applications with clean UI and backend integration.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
-              <a href="https://drive.google.com/file/d/1_rVZ2nmf0d6CmL_i5GpI9Ich294tPsr7/view?usp=drivesdk" className="w-full lg:w-auto">
+              <a href="https://drive.usercontent.google.com/download?id=1_rVZ2nmf0d6CmL_i5GpI9Ich294tPsr7&export=download" download="Kyaw-Shein-CV.pdf" className="w-full lg:w-auto">
                 <button className="px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2"
                         style={{
                           background: 'linear-gradient(135deg, #8B5CF6, #10B981)',
