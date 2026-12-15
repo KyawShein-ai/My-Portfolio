@@ -27,7 +27,7 @@ const TechBadge = memo(({ tech }) => (
 
 TechBadge.displayName = 'TechBadge';
 
-const TYPING_WORDS = ['Mobile Development', 'UI/UX Enthusiast', 'Problem Solver'];
+const TYPING_WORDS = ['Software Development','Computer Science', 'IT Infrastructure', 'Problem Solver','Team Player'];
 
 const Home = () => {
   const [text, setText] = useState('');
@@ -140,9 +140,10 @@ const Home = () => {
               transition={{ duration: 0.6, delay: 0.6 }}
               className="mx-auto max-w-xl text-base leading-relaxed text-gray-300 md:text-lg lg:mx-0"
             >
-              I have completed several projects using HTML, CSS, Java, JavaScript, PHP, Reactive Native, Kotlin, C#, Flutter and Android development.
-              I build mobile and web applications with a focus on clean design and real-world functionality.
-              Currently specializing in Flutter and mobile development.
+              I have developed a range of academic and practical projects using technologies such as HTML, CSS, JavaScript, Java, PHP, C#, React Native, Kotlin, Node.js and Flutter.
+              Throughout my Computer Science studies, I have gained experience in software development, problem-solving, and collaborative project work, including participating in hackathons as both a team leader and team member.
+              As a final-year Computer Science student, I am continuously expanding my technical knowledge and exploring areas beyond software development, particularly Cloud Engineering and DevOps. 
+              I am eager to apply my existing technical foundation, strengthen my practical skills, and gain real-world industry experience through an internship opportunity.
 
             </motion.p>
 

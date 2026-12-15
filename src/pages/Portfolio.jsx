@@ -270,7 +270,7 @@ const Portfolio = () => {
             Portfolio Showcase
           </h2>
           <p className="mx-auto max-w-2xl text-lg leading-relaxed text-gray-300">
-            Here are some of the projects I&apos;ve built during my academic journey, showcasing my skills in web and software development.Each project reflects my growth, creativity, and commitment to continuous learning.
+          Explore a collection of academic and practical projects developed throughout my Computer Science journey. These projects demonstrate my technical knowledge, problem-solving abilities, and experience applying programming concepts to real-world challenges. Each project represents an important step in my continuous learning and technical development.
           </p>
         </motion.div>
 

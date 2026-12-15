@@ -52,7 +52,7 @@ const About = () => {
             About Me
           </h2>
           <p className="mx-auto max-w-2xl text-lg leading-relaxed text-gray-300">
-            Passionate Developer Dedicated to Creating Exceptional Digital Experiences
+            Computer Science Student, Aspiring IT Professional, Technology Enthusiast, Problem Solver, Team Player
           </p>
         </motion.div>
 
@@ -80,11 +80,16 @@ const About = () => {
               Hello, I&apos;m <span className="gradient-text">Kyaw Shein</span>
             </h3>
             <p className="leading-relaxed text-gray-300">
-            I&apos;m a fourth-year Computer Science student at the University of Computer Studies (Monywa), currently in my  semester.
-            I have experience building mobile and web applications using technologies such as HTML, CSS, Java, JavaScript, PHP, Reactive Native, Kotlin, C#, Flutter and Android development.
+            I&apos;m a final-year Computer Science student at the University of Computer Studies (Monywa), with a strong academic foundation in Computer Science and hands-on experience in software development.
+            Throughout my university journey, I have worked on various academic projects and participated in hackathons, taking on both team leadership and collaborative roles.
             </p>
             <p className="leading-relaxed text-gray-300">
-             Currently, I am focusing on Flutter to develop cross-platform mobile applications with clean UI and backend integration.
+            My technical background includes programming and application development using technologies such as HTML, CSS, JavaScript, Java, PHP, C#, Kotlin, and Flutter.
+            These experiences have helped me develop problem-solving, teamwork, and technical skills.
+            </p>
+            <p className="leading-relaxed text-gray-300">
+            Beyond software development, I am increasingly interested in Cloud Engineering and DevOps, particularly cloud infrastructure, system administration, networking, and automation.
+            I am eager to expand my technical capabilities, learn industry-relevant technologies, and gain practical experience in a professional IT environment through an internship opportunity.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
               <a href="https://drive.usercontent.google.com/download?id=1_rVZ2nmf0d6CmL_i5GpI9Ich294tPsr7&export=download" download="Kyaw-Shein-CV.pdf" className="w-full lg:w-auto">
