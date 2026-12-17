@@ -3,8 +3,9 @@ import { Mail, User, MessageSquare, Send, Github, Linkedin, Upload, Image as Ima
 import { motion } from 'framer-motion';
 import Swal from 'sweetalert2';
 import { supabase } from '../config/supabase';
-import { readStoredArray } from '../utils/readStoredArray';
-import { hideBrokenImage, safeImageSrc } from '../utils/safeUrl';
+import { readStoredArray, writeStoredArray } from '../utils/readStoredArray';
+import { hideBrokenImage, markCompleteImage, safeImageSrc, showLoadedImage } from '../utils/safeUrl';
+import { loadComments, reloadComments } from '../utils/earlyData';
 
 // Custom TikTok Icon
 const TikTokIcon = ({ className }) => (
@@ -95,6 +96,9 @@ const CommentCard = memo(({ comment, index, isPinned }) => (
             loading="lazy"
             decoding="async"
             fetchPriority="low"
+            data-reveal=""
+            ref={markCompleteImage}
+            onLoad={showLoadedImage}
             onError={hideBrokenImage}
           />
         ) : (
@@ -127,6 +131,14 @@ const CommentCard = memo(({ comment, index, isPinned }) => (
 
 CommentCard.displayName = 'CommentCard';
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHOTO_EXTENSIONS = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/gif': 'gif',
+  'image/webp': 'webp',
+};
+
 const Contact = () => {
   const [formData, setFormData] = useState({
     name: '',
@@ -136,42 +148,32 @@ const Contact = () => {
   });
   const [photoPreview, setPhotoPreview] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [comments, setComments] = useState([]);
-  const [loadingComments, setLoadingComments] = useState(true);
+  const [comments, setComments] = useState(() => readStoredArray('comments'));
+  const [loadingComments, setLoadingComments] = useState(() => readStoredArray('comments').length === 0);
   const submitLock = useRef(false);
 
-  // Fetch comments from Supabase
   useEffect(() => {
-    fetchComments();
-  }, []);
-
-  const fetchComments = async () => {
-    let timer;
-    try {
-      const timeoutPromise = new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new Error('Request timeout')), 10000);
+    let active = true;
+    loadComments()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) throw error;
+        const next = data || [];
+        setComments(next);
+        writeStoredArray('comments', next);
+        setLoadingComments(false);
+      })
+      .catch((error) => {
+        console.error('Error fetching comments:', error);
+        if (!active) return;
+        const cachedComments = readStoredArray('comments');
+        if (cachedComments.length > 0) setComments(cachedComments);
+        setLoadingComments(false);
       });
-      
-      const fetchPromise = supabase
-        .from('comments')
-        .select('id, "Name", "Comment", "Photo", created_at, "IsAdmin", "Pinned"')
-        .order('created_at', { ascending: false });
-
-      const { data, error } = await Promise.race([fetchPromise, timeoutPromise]);
-
-      if (error) throw error;
-      setComments(data || []);
-    } catch (error) {
-      console.error('Error fetching comments:', error);
-      const cachedComments = readStoredArray('comments');
-      if (cachedComments.length > 0) {
-        setComments(cachedComments);
-      }
-    } finally {
-      clearTimeout(timer);
-      setLoadingComments(false);
-    }
-  };
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleChange = (e) => {
     setFormData((prev) => ({
@@ -226,7 +228,7 @@ const Contact = () => {
     const name = formData.name.trim();
     const email = formData.email.trim();
     const comment = formData.comment.trim();
-    if (!name || !email || !comment || name.length > 80 || email.length > 254 || comment.length > 2000) {
+    if (!name || !email || !comment || name.length > 80 || email.length > 254 || comment.length > 2000 || !EMAIL_PATTERN.test(email)) {
       Swal.fire({
         title: 'Error!',
         text: 'Enter a name, a valid email, and a comment under 2000 characters.',
@@ -251,9 +253,9 @@ const Contact = () => {
       let photoUrl = null;
 
       // Upload photo to Supabase Storage if provided (with timeout)
-      if (formData.photo) {
-        const fileExt = formData.photo.name.split('.').pop();
-        const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+      const photoExtension = formData.photo ? PHOTO_EXTENSIONS[formData.photo.type] : '';
+      if (formData.photo && photoExtension) {
+        const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${photoExtension}`;
         const filePath = `comment-photos/${fileName}`;
 
         let uploadTimer;
@@ -325,8 +327,12 @@ const Contact = () => {
       setFormData({ name: '', email: '', comment: '', photo: null });
       setPhotoPreview(null);
       
-      // Refresh comments
-      fetchComments();
+      const refreshed = await reloadComments();
+      if (!refreshed.error) {
+        const next = refreshed.data || [];
+        setComments(next);
+        writeStoredArray('comments', next);
+      }
     } catch (error) {
       console.error('Error posting comment:', error);
       Swal.fire({
@@ -378,7 +384,7 @@ const Contact = () => {
                   <label className="relative cursor-pointer group">
                     <input
                       type="file"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/gif,image/webp"
                       onChange={handlePhotoChange}
                       disabled={isSubmitting}
                       className="hidden"
