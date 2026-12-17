@@ -25,14 +25,22 @@ const WelcomeScreen = ({ onLoadingComplete }) => {
 
   return (
     <motion.div
-      initial={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-midnight-950/90"
+      variants={{
+        visible: { opacity: 1 },
+        leave: { opacity: 1, transition: { duration: 0.45 } },
+      }}
+      initial="visible"
+      animate="visible"
+      exit="leave"
+      className="fixed inset-0 z-[9999] flex h-full w-full flex-col items-center justify-center opacity-100"
+      style={{ backgroundColor: '#0F0A1E' }}
     >
       <motion.div
+        variants={{
+          visible: { scale: 1, opacity: 1, transition: { duration: 0.5 } },
+          leave: { opacity: 0, transition: { duration: 0.35 } },
+        }}
         initial={{ scale: 0.5, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.5 }}
         className="px-6 text-center"
       >
         <h1 className="mb-4 max-w-[92vw] text-4xl font-bold leading-tight text-balance sm:text-5xl md:text-7xl bg-gradient-to-r from-emerald-400 to-rose-500 bg-clip-text text-transparent">
