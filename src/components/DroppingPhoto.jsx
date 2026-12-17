@@ -216,7 +216,7 @@ const DroppingPhoto = () => {
                 >
                   <div className="rounded-lg border border-emerald-300/20 bg-black/80 p-4 shadow-lg">
                     <h3 className="text-white font-bold text-xl mb-1">Kyaw Shein</h3>
-                    <p className="text-emerald-300 text-sm font-medium">Mobile Dev (Junior)</p>
+                    <p className="text-emerald-300 text-sm font-medium">Aspiring IT Professional</p>
                     {/* Shine effect on name tag */}
                     <motion.div
                       className="absolute inset-0 bg-gradient-to-r from-transparent via-emerald-300/15 to-transparent rounded-lg"
