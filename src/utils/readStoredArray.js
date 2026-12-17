@@ -8,3 +8,11 @@ export function readStoredArray(key) {
     return [];
   }
 }
+
+export function writeStoredArray(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // A full or blocked cache must not drop the data already on screen.
+  }
+}

@@ -176,6 +176,13 @@ const DroppingPhoto = () => {
                   height="800"
                   loading="lazy"
                   decoding="async"
+                  data-reveal=""
+                  ref={(image) => {
+                    if (image?.complete && image.naturalWidth > 0) image.dataset.loaded = '1';
+                  }}
+                  onLoad={(event) => {
+                    event.currentTarget.dataset.loaded = '1';
+                  }}
                   onError={(event) => {
                     event.currentTarget.style.visibility = 'hidden';
                   }}

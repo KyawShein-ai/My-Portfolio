@@ -5,39 +5,24 @@ import Navbar from './components/Navbar';
 import LoadingScreen from './components/LoadingScreen';
 import WelcomeScreen from './components/WelcomeScreen';
 import ErrorBoundary from './components/ErrorBoundary';
+import Home from './pages/Home';
+import About from './pages/About';
+import Portfolio from './pages/Portfolio';
+import Contact from './pages/Contact';
 import './index.css';
 
-// Lazy load pages for better performance
-const Home = lazy(() => import('./pages/Home'));
-const About = lazy(() => import('./pages/About'));
-const Portfolio = lazy(() => import('./pages/Portfolio'));
-const Contact = lazy(() => import('./pages/Contact'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
 const NotFound = lazy(() => import('./pages/NotFound'));
-
-const SectionFallback = () => (
-  <div className="flex min-h-screen items-center justify-center" aria-hidden="true">
-    <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-700 border-t-emerald-500" />
-  </div>
-);
 
 const LandingPage = ({ showWelcome, setShowWelcome }) => {
   return (
     <div className="min-h-screen relative">
       <div className="aurora-bg" />
       <Navbar />
-      <Suspense fallback={<SectionFallback />}>
-        <Home />
-      </Suspense>
-      <Suspense fallback={<SectionFallback />}>
-        <About />
-      </Suspense>
-      <Suspense fallback={<SectionFallback />}>
-        <Portfolio />
-      </Suspense>
-      <Suspense fallback={<SectionFallback />}>
-        <Contact />
-      </Suspense>
+      <Home />
+      <About />
+      <Portfolio />
+      <Contact />
       <footer className="py-6 text-center border-t border-white/10">
         <p className="text-sm text-gray-400">
           © {new Date().getFullYear()} Kyaw Shein. All rights reserved.

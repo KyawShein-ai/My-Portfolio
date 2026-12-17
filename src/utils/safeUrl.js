@@ -35,5 +35,12 @@ export function hideBrokenImage(event) {
 export function showLoadedImage(event) {
   const image = event.currentTarget;
   image.dataset.failed = '0';
+  image.dataset.loaded = '1';
   image.style.visibility = '';
+}
+
+export function markCompleteImage(image) {
+  if (image?.complete && image.naturalWidth > 0) {
+    image.dataset.loaded = '1';
+  }
 }

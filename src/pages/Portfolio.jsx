@@ -1,11 +1,11 @@
 import { useState, useEffect, useCallback, useRef, memo } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase } from '../config/supabase';
 import { Github, Code, Award, Boxes, Eye, ChevronDown, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { parseList } from '../utils/parseList';
-import { readStoredArray } from '../utils/readStoredArray';
-import { hideBrokenImage, safeHttpUrl, safeImageSrc } from '../utils/safeUrl';
+import { readStoredArray, writeStoredArray } from '../utils/readStoredArray';
+import { hideBrokenImage, markCompleteImage, safeHttpUrl, safeImageSrc, showLoadedImage } from '../utils/safeUrl';
+import { loadPortfolio } from '../utils/earlyData';
 
 const ProjectCard = memo(({ project, index }) => {
   const techItems = parseList(project.TechStack);
@@ -30,6 +30,9 @@ const ProjectCard = memo(({ project, index }) => {
           loading={index === 0 ? 'eager' : 'lazy'}
           fetchPriority={index === 0 ? 'high' : 'low'}
           decoding="async"
+          data-reveal=""
+          ref={markCompleteImage}
+          onLoad={showLoadedImage}
           onError={hideBrokenImage}
         />
       ) : (
@@ -167,6 +170,9 @@ const CertificateCard = memo(({ img, index, onPreview }) => {
         height="480"
         loading="lazy"
         decoding="async"
+        data-reveal=""
+        ref={markCompleteImage}
+        onLoad={showLoadedImage}
         onError={hideBrokenImage}
       />
     </button>
@@ -179,9 +185,9 @@ CertificateCard.displayName = 'CertificateCard';
 const Portfolio = () => {
   const [activeTab, setActiveTab] = useState('projects');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [projects, setProjects] = useState([]);
-  const [certificates, setCertificates] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [projects, setProjects] = useState(() => readStoredArray('projects'));
+  const [certificates, setCertificates] = useState(() => readStoredArray('certificates'));
+  const [loading, setLoading] = useState(() => readStoredArray('projects').length === 0);
   const [previewSrc, setPreviewSrc] = useState('');
   const closePreviewRef = useRef(null);
 
@@ -205,10 +211,7 @@ const Portfolio = () => {
 
   const fetchData = useCallback(async (isCurrent) => {
     try {
-      const [projectsResponse, certificatesResponse] = await Promise.all([
-        supabase.from('projects').select('id, "Title", "Description", "Img", "TechStack", "Github"').order('id', { ascending: false }),
-        supabase.from('certificates').select('id, "Img"').order('id', { ascending: false }),
-      ]);
+      const [projectsResponse, certificatesResponse] = await loadPortfolio();
 
       if (projectsResponse.error) throw projectsResponse.error;
       if (certificatesResponse.error) throw certificatesResponse.error;
@@ -218,19 +221,10 @@ const Portfolio = () => {
       const nextCertificates = certificatesResponse.data || [];
       setProjects(nextProjects);
       setCertificates(nextCertificates);
-      try {
-        localStorage.setItem('projects', JSON.stringify(nextProjects));
-        localStorage.setItem('certificates', JSON.stringify(nextCertificates));
-      } catch {
-        // A full cache must not block the page.
-      }
+      writeStoredArray('projects', nextProjects);
+      writeStoredArray('certificates', nextCertificates);
     } catch (error) {
       console.error('Error fetching data:', error);
-      if (!isCurrent()) return;
-      const cachedProjects = readStoredArray('projects');
-      const cachedCertificates = readStoredArray('certificates');
-      if (cachedProjects.length > 0) setProjects(cachedProjects);
-      if (cachedCertificates.length > 0) setCertificates(cachedCertificates);
     } finally {
       if (isCurrent()) setLoading(false);
     }

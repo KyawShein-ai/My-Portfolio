@@ -92,6 +92,16 @@ video {
   max-width: 100%;
 }
 
+/* Remote images fade onto their reserved frame. The frame keeps its size, so nothing shifts. */
+img[data-reveal] {
+  opacity: 0;
+}
+
+img[data-reveal][data-loaded='1'] {
+  opacity: 1;
+  transition: opacity 200ms ease;
+}
+
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
