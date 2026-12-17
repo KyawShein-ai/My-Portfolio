@@ -140,10 +140,9 @@ const Home = () => {
               transition={{ duration: 0.6, delay: 0.6 }}
               className="mx-auto max-w-xl text-base leading-relaxed text-gray-300 md:text-lg lg:mx-0"
             >
-              I have developed a range of academic and practical projects using technologies such as HTML, CSS, JavaScript, Java, PHP, C#, React Native, Kotlin, Node.js and Flutter.
-              Throughout my Computer Science studies, I have gained experience in software development, problem-solving, and collaborative project work, including participating in hackathons as both a team leader and team member.
-              As a final-year Computer Science student, I am continuously expanding my technical knowledge and exploring areas beyond software development, particularly Cloud Engineering and DevOps. 
-              I am eager to apply my existing technical foundation, strengthen my practical skills, and gain real-world industry experience through an internship opportunity.
+              I am a final-year Computer Science student with experience in academic projects, software development, and hackathons as both a team leader and team member.
+              I have a technical foundation in various programming languages and application development technologies, with a strong interest in Cloud Engineering and DevOps.
+              I am eager to expand my technical skills and gain practical industry experience through an internship opportunity.
 
             </motion.p>
 
