@@ -4,6 +4,7 @@ import { AnimatePresence } from 'framer-motion';
 import Navbar from './components/Navbar';
 import LoadingScreen from './components/LoadingScreen';
 import WelcomeScreen from './components/WelcomeScreen';
+import ErrorBoundary from './components/ErrorBoundary';
 import './index.css';
 
 // Lazy load pages for better performance
@@ -22,37 +23,32 @@ const SectionFallback = () => (
 
 const LandingPage = ({ showWelcome, setShowWelcome }) => {
   return (
-    <>
-      <AnimatePresence mode="wait">
+    <div className="min-h-screen relative">
+      <div className="aurora-bg" />
+      <Navbar />
+      <Suspense fallback={<SectionFallback />}>
+        <Home />
+      </Suspense>
+      <Suspense fallback={<SectionFallback />}>
+        <About />
+      </Suspense>
+      <Suspense fallback={<SectionFallback />}>
+        <Portfolio />
+      </Suspense>
+      <Suspense fallback={<SectionFallback />}>
+        <Contact />
+      </Suspense>
+      <footer className="py-6 text-center border-t border-white/10">
+        <p className="text-sm text-gray-400">
+          © {new Date().getFullYear()} Kyaw Shein. All rights reserved.
+        </p>
+      </footer>
+      <AnimatePresence>
         {showWelcome && (
           <WelcomeScreen onLoadingComplete={() => setShowWelcome(false)} />
         )}
       </AnimatePresence>
-
-      {!showWelcome && (
-        <div className="min-h-screen relative">
-          <div className="aurora-bg" />
-          <Navbar />
-          <Suspense fallback={<SectionFallback />}>
-            <Home />
-          </Suspense>
-          <Suspense fallback={<SectionFallback />}>
-            <About />
-          </Suspense>
-          <Suspense fallback={<SectionFallback />}>
-            <Portfolio />
-          </Suspense>
-          <Suspense fallback={<SectionFallback />}>
-            <Contact />
-          </Suspense>
-          <footer className="py-6 text-center border-t border-white/10">
-            <p className="text-sm text-gray-400">
-              © {new Date().getFullYear()} Kyaw Shein. All rights reserved.
-            </p>
-          </footer>
-        </div>
-      )}
-    </>
+    </div>
   );
 };
 
@@ -60,6 +56,7 @@ function App() {
   const [showWelcome, setShowWelcome] = useState(true);
 
   return (
+    <ErrorBoundary>
     <BrowserRouter
       future={{
         v7_startTransition: true,
@@ -89,6 +86,7 @@ function App() {
         />
       </Routes>
     </BrowserRouter>
+    </ErrorBoundary>
   );
 }
 
