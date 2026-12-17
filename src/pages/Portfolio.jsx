@@ -218,8 +218,12 @@ const Portfolio = () => {
       const nextCertificates = certificatesResponse.data || [];
       setProjects(nextProjects);
       setCertificates(nextCertificates);
-      localStorage.setItem('projects', JSON.stringify(nextProjects));
-      localStorage.setItem('certificates', JSON.stringify(nextCertificates));
+      try {
+        localStorage.setItem('projects', JSON.stringify(nextProjects));
+        localStorage.setItem('certificates', JSON.stringify(nextCertificates));
+      } catch {
+        // A full cache must not block the page.
+      }
     } catch (error) {
       console.error('Error fetching data:', error);
       if (!isCurrent()) return;

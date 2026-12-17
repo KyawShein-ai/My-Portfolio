@@ -1,4 +1,4 @@
-import { useState, useEffect, memo } from 'react';
+import { useState, useEffect, useRef, memo } from 'react';
 import { Mail, User, MessageSquare, Send, Github, Linkedin, Upload, Image as ImageIcon, ExternalLink, Instagram, Youtube, Pin } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Swal from 'sweetalert2';
@@ -138,6 +138,7 @@ const Contact = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [comments, setComments] = useState([]);
   const [loadingComments, setLoadingComments] = useState(true);
+  const submitLock = useRef(false);
 
   // Fetch comments from Supabase
   useEffect(() => {
@@ -145,11 +146,11 @@ const Contact = () => {
   }, []);
 
   const fetchComments = async () => {
+    let timer;
     try {
-      // Add timeout to prevent function timeout
-      const timeoutPromise = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Request timeout')), 10000)
-      );
+      const timeoutPromise = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Request timeout')), 10000);
+      });
       
       const fetchPromise = supabase
         .from('comments')
@@ -167,6 +168,7 @@ const Contact = () => {
         setComments(cachedComments);
       }
     } finally {
+      clearTimeout(timer);
       setLoadingComments(false);
     }
   };
@@ -179,10 +181,11 @@ const Contact = () => {
   };
 
   const handlePhotoChange = (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     if (file) {
-      // Check file size (max 5MB)
+      const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
       if (file.size > 5 * 1024 * 1024) {
+        e.target.value = '';
         Swal.fire({
           title: 'Error!',
           text: 'Photo size must be less than 5MB',
@@ -192,11 +195,11 @@ const Contact = () => {
         return;
       }
 
-      // Check file type
-      if (!file.type.startsWith('image/')) {
+      if (!allowedTypes.has(file.type)) {
+        e.target.value = '';
         Swal.fire({
           title: 'Error!',
-          text: 'Please upload an image file',
+          text: 'Please upload a JPG, PNG, GIF, or WebP image',
           icon: 'error',
           confirmButtonColor: '#3b82f6',
         });
@@ -205,10 +208,13 @@ const Contact = () => {
 
       setFormData((prev) => ({ ...prev, photo: file }));
       
-      // Create preview
       const reader = new FileReader();
       reader.onloadend = () => {
         setPhotoPreview(reader.result);
+      };
+      reader.onerror = () => {
+        setFormData((prev) => ({ ...prev, photo: null }));
+        setPhotoPreview(null);
       };
       reader.readAsDataURL(file);
     }
@@ -216,6 +222,20 @@ const Contact = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitLock.current) return;
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const comment = formData.comment.trim();
+    if (!name || !email || !comment || name.length > 80 || email.length > 254 || comment.length > 2000) {
+      Swal.fire({
+        title: 'Error!',
+        text: 'Enter a name, a valid email, and a comment under 2000 characters.',
+        icon: 'error',
+        confirmButtonColor: '#3b82f6',
+      });
+      return;
+    }
+    submitLock.current = true;
     setIsSubmitting(true);
 
     Swal.fire({
@@ -236,15 +256,17 @@ const Contact = () => {
         const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
         const filePath = `comment-photos/${fileName}`;
 
-        const uploadTimeout = new Promise((_, reject) => 
-          setTimeout(() => reject(new Error('Upload timeout')), 15000)
-        );
+        let uploadTimer;
+        const uploadTimeout = new Promise((_, reject) => {
+          uploadTimer = setTimeout(() => reject(new Error('Upload timeout')), 15000);
+        });
 
         try {
           const { error: uploadError } = await Promise.race([
             supabase.storage.from('Portfolio').upload(filePath, formData.photo),
             uploadTimeout
           ]);
+          clearTimeout(uploadTimer);
 
           if (uploadError) {
             console.error('Upload error:', uploadError);
@@ -257,30 +279,37 @@ const Contact = () => {
             photoUrl = urlData.publicUrl;
           }
         } catch (uploadError) {
+          clearTimeout(uploadTimer);
           console.error('Upload timeout or error:', uploadError);
           // Continue without photo
         }
       }
 
       // Insert comment into database (with timeout)
-      const insertTimeout = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Database timeout')), 10000)
-      );
+      let insertTimer;
+      const insertTimeout = new Promise((_, reject) => {
+        insertTimer = setTimeout(() => reject(new Error('Database timeout')), 10000);
+      });
 
-      const { error } = await Promise.race([
-        supabase
-          .from('comments')
-          .insert([
-            {
-              Name: formData.name,
-              Email: formData.email,
-              Comment: formData.comment,
-              Photo: photoUrl,
-            },
-          ])
-          .select(),
-        insertTimeout
-      ]);
+      let error;
+      try {
+        ({ error } = await Promise.race([
+          supabase
+            .from('comments')
+            .insert([
+              {
+                Name: name,
+                Email: email,
+                Comment: comment,
+                Photo: photoUrl,
+              },
+            ])
+            .select(),
+          insertTimeout
+        ]));
+      } finally {
+        clearTimeout(insertTimer);
+      }
 
       if (error) throw error;
 
@@ -307,6 +336,7 @@ const Contact = () => {
         confirmButtonColor: '#3b82f6',
       });
     } finally {
+      submitLock.current = false;
       setIsSubmitting(false);
     }
   };
@@ -395,6 +425,7 @@ const Contact = () => {
                   value={formData.name}
                   onChange={handleChange}
                   required
+                  maxLength={80}
                   disabled={isSubmitting}
                   className="w-full p-4 pl-12 glass rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all disabled:opacity-50"
                 />
@@ -410,6 +441,7 @@ const Contact = () => {
                   value={formData.email}
                   onChange={handleChange}
                   required
+                  maxLength={254}
                   disabled={isSubmitting}
                   className="w-full p-4 pl-12 glass rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all disabled:opacity-50"
                 />
@@ -424,6 +456,7 @@ const Contact = () => {
                   value={formData.comment}
                   onChange={handleChange}
                   required
+                  maxLength={2000}
                   disabled={isSubmitting}
                   rows="6"
                   className="w-full p-4 pl-12 glass rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all resize-none disabled:opacity-50"
