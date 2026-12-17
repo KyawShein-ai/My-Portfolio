@@ -26,22 +26,23 @@ const WelcomeScreen = ({ onLoadingComplete }) => {
   return (
     <motion.div
       variants={{
-        visible: { opacity: 1 },
-        leave: { opacity: 1, transition: { duration: 0.45 } },
+        enter: { opacity: 1 },
+        show: { opacity: 1 },
+        hide: { opacity: 1, transition: { duration: 0.4, when: 'afterChildren' } },
       }}
-      initial="visible"
-      animate="visible"
-      exit="leave"
-      className="fixed inset-0 z-[9999] flex h-full w-full flex-col items-center justify-center opacity-100"
-      style={{ backgroundColor: '#0F0A1E' }}
+      initial="enter"
+      animate="show"
+      exit="hide"
+      className="fixed inset-0 z-[9999] h-full w-full"
     >
+      <div className="absolute inset-0 z-0" style={{ backgroundColor: '#0F0A1E' }} aria-hidden="true" />
       <motion.div
         variants={{
-          visible: { scale: 1, opacity: 1, transition: { duration: 0.5 } },
-          leave: { opacity: 0, transition: { duration: 0.35 } },
+          enter: { scale: 0.5, opacity: 0 },
+          show: { scale: 1, opacity: 1, transition: { duration: 0.5 } },
+          hide: { opacity: 0, transition: { duration: 0.3 } },
         }}
-        initial={{ scale: 0.5, opacity: 0 }}
-        className="px-6 text-center"
+        className="relative z-10 flex h-full w-full flex-col items-center justify-center px-6 text-center"
       >
         <h1 className="mb-4 max-w-[92vw] text-4xl font-bold leading-tight text-balance sm:text-5xl md:text-7xl bg-gradient-to-r from-emerald-400 to-rose-500 bg-clip-text text-transparent">
           Welcome To My Portfolio
