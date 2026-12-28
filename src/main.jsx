@@ -8,7 +8,6 @@ import './utils/earlyData.js'
 AOS.init({
   duration: 800,
   once: true,
-  disable: 'mobile',
 })
 
 ReactDOM.createRoot(document.getElementById('root')).render(
