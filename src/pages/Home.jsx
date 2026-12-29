@@ -202,10 +202,10 @@ const Home = () => {
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.4 }}
-            className="relative hidden lg:flex items-center justify-center"
+            className="relative hidden w-full min-w-0 lg:flex items-center justify-center"
           >
             {/* Circular Container */}
-            <div className="relative w-[700px] h-[700px] rounded-full overflow-hidden"
+            <div className="relative aspect-square w-full max-w-[700px] rounded-full overflow-hidden"
                  style={{
                    background: 'radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, rgba(16, 185, 129, 0.05) 50%, transparent 100%)',
                    border: '2px solid rgba(139, 92, 246, 0.2)',
