@@ -575,11 +575,20 @@ const Contact = () => {
               ))}
 
               {/* Regular Comments Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {comments.filter(c => !c.Pinned).map((comment, index) => (
-                  <CommentCard key={comment.id} comment={comment} index={index} isPinned={false} />
-                ))}
-              </div>
+              {comments.some(c => !c.Pinned) && (
+                <div
+                  className="comments-scroll max-h-[min(28rem,70vh)] overflow-x-hidden overflow-y-auto overscroll-y-contain pr-2 md:max-h-[min(32rem,70vh)] lg:max-h-[min(36rem,70vh)]"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Community feedback comments"
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {comments.filter(c => !c.Pinned).map((comment, index) => (
+                      <CommentCard key={comment.id} comment={comment} index={index} isPinned={false} />
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="text-center py-12 glass rounded-2xl">
