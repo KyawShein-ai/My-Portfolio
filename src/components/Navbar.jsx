@@ -1,5 +1,8 @@
 import { useState, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
+
+const NAV_OFFSET = 84;
 
 const navItems = [
   { href: '#home', label: 'Home' },
@@ -9,6 +12,8 @@ const navItems = [
 ];
 
 const Navbar = () => {
+    const location = useLocation();
+    const isHome = location.pathname === '/';
     const [isOpen, setIsOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const [activeSection, setActiveSection] = useState("home");
@@ -77,7 +82,7 @@ const Navbar = () => {
             domObserver.disconnect();
             if (sectionObserver) sectionObserver.disconnect();
         };
-    }, []);
+    }, [location.pathname]);
 
     useEffect(() => {
         if (isOpen) {
@@ -87,11 +92,17 @@ const Navbar = () => {
         }
     }, [isOpen]);
 
+    const sectionTo = (href) => (isHome ? href : `/${href}`);
+
     const scrollToSection = (e, href) => {
+        if (!isHome) {
+            setIsOpen(false);
+            return;
+        }
         e.preventDefault();
         const section = document.querySelector(href);
         if (section) {
-            const top = section.offsetTop - 100;
+            const top = section.getBoundingClientRect().top + window.scrollY - NAV_OFFSET;
             window.scrollTo({
                 top: top,
                 behavior: "smooth"
@@ -114,12 +125,13 @@ const Navbar = () => {
                 borderBottom: scrolled ? '1px solid rgba(139, 92, 246, 0.1)' : 'none'
             }}
         >
-            <div className="mx-auto px-[5%] sm:px-[5%] lg:px-[10%]">
+            <div className="px-6 sm:px-8 lg:px-12">
+                <div className="max-w-7xl mx-auto">
                 <div className="flex items-center justify-between h-16">
                     {/* Logo */}
                     <div className="flex-shrink-0">
-                        <a
-                            href="#home"
+                        <Link
+                            to={sectionTo("#home")}
                             onClick={(e) => scrollToSection(e, "#home")}
                             className="text-xl font-bold"
                             style={{
@@ -130,16 +142,16 @@ const Navbar = () => {
                             }}
                         >
                             KYAWSHEIN
-                        </a>
+                        </Link>
                     </div>
         
                     {/* Desktop Navigation */}
                     <div className="hidden md:block">
                         <div className="ml-8 flex items-center space-x-8">
                             {navItems.map((item) => (
-                                <a
+                                <Link
                                     key={item.label}
-                                    href={item.href}
+                                    to={sectionTo(item.href)}
                                     onClick={(e) => scrollToSection(e, item.href)}
                                     className="group relative px-1 py-2 text-sm font-medium"
                                 >
@@ -166,7 +178,7 @@ const Navbar = () => {
                                         }`}
                                         style={{ background: 'linear-gradient(90deg, #8B5CF6, #10B981)' }}
                                     />
-                                </a>
+                                </Link>
                             ))}
                         </div>
                     </div>
@@ -174,7 +186,10 @@ const Navbar = () => {
                     {/* Mobile Menu Button */}
                     <div className="md:hidden">
                         <button
+                            type="button"
                             onClick={() => setIsOpen(!isOpen)}
+                            aria-label={isOpen ? "Close menu" : "Open menu"}
+                            aria-expanded={isOpen}
                             className={`relative p-2 text-slate-300 hover:text-white transition-transform duration-300 ease-in-out transform ${
                                 isOpen ? "rotate-90 scale-125" : "rotate-0 scale-100"
                             }`}
@@ -187,42 +202,51 @@ const Navbar = () => {
                         </button>
                     </div>
                 </div>
-            </div>
-        
-            {/* Mobile Menu */}
-            <div
-                className={`md:hidden transition-all duration-300 ease-in-out ${
-                    isOpen
-                        ? "max-h-screen opacity-100"
-                        : "max-h-0 opacity-0 overflow-hidden"
-                }`}
-            >
-                <div className="px-4 py-6 space-y-4">
-                    {navItems.map((item, index) => (
-                        <a
-                            key={item.label}
-                            href={item.href}
-                            onClick={(e) => scrollToSection(e, item.href)}
-                            className={`block px-4 py-3 text-lg font-medium transition-all duration-300 ease ${
-                                activeSection === item.href.substring(1)
-                                    ? "font-semibold"
-                                    : "text-slate-300 hover:text-white"
-                            }`}
-                            style={{
-                                ...(activeSection === item.href.substring(1) ? {
-                                    background: 'linear-gradient(135deg, #A78BFA, #10B981)',
-                                    WebkitBackgroundClip: 'text',
-                                    WebkitTextFillColor: 'transparent',
-                                    backgroundClip: 'text'
-                                } : {}),
-                                transitionDelay: `${index * 100}ms`,
-                                transform: isOpen ? "translateX(0)" : "translateX(50px)",
-                                opacity: isOpen ? 1 : 0,
-                            }}
-                        >
-                            {item.label}
-                        </a>
-                    ))}
+
+                {/* Mobile Menu */}
+                <div
+                    className={`md:hidden transition-all duration-300 ease-in-out ${
+                        isOpen
+                            ? "max-h-screen opacity-100"
+                            : "max-h-0 opacity-0 overflow-hidden"
+                    }`}
+                >
+                    <div className="flex flex-col items-start py-6 space-y-4">
+                        {navItems.map((item, index) => (
+                            <Link
+                                key={item.label}
+                                to={sectionTo(item.href)}
+                                onClick={(e) => scrollToSection(e, item.href)}
+                                className={`relative inline-block px-4 py-3 text-lg font-medium transition-all duration-300 ease ${
+                                    activeSection === item.href.substring(1)
+                                        ? "font-semibold"
+                                        : "text-slate-300 hover:text-white"
+                                }`}
+                                style={{
+                                    ...(activeSection === item.href.substring(1) ? {
+                                        background: 'linear-gradient(135deg, #A78BFA, #10B981)',
+                                        WebkitBackgroundClip: 'text',
+                                        WebkitTextFillColor: 'transparent',
+                                        backgroundClip: 'text'
+                                    } : {}),
+                                    transitionDelay: `${index * 100}ms`,
+                                    transform: isOpen ? "translateX(0)" : "translateX(50px)",
+                                    opacity: isOpen ? 1 : 0,
+                                }}
+                            >
+                                {item.label}
+                                <span
+                                    className={`absolute bottom-1 left-4 right-4 h-0.5 transform origin-left transition-transform duration-300 ${
+                                        activeSection === item.href.substring(1)
+                                            ? "scale-x-100"
+                                            : "scale-x-0"
+                                    }`}
+                                    style={{ background: 'linear-gradient(90deg, #8B5CF6, #10B981)' }}
+                                />
+                            </Link>
+                        ))}
+                    </div>
+                </div>
                 </div>
             </div>
         </nav>

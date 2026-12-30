@@ -169,7 +169,7 @@ const ProjectDetail = () => {
   return (
     <div className="relative min-h-screen px-6 py-20 sm:px-8 lg:px-12">
       <div className="aurora-bg" />
-      <div className="max-w-6xl mx-auto relative z-10">
+      <div className="max-w-7xl mx-auto relative z-10">
         {/* Back Button */}
         <Link
           to="/#portfolio"
@@ -177,11 +177,11 @@ const ProjectDetail = () => {
           data-aos="fade-right"
         >
           <ArrowLeft className="w-5 h-5" />
-          <span>Back</span>
+          <span>Back to projects</span>
         </Link>
 
         {/* Project Header */}
-        <div className="mb-12">
+        <div className={codeUrl ? 'mb-6' : 'mb-12'}>
           <h1 className="text-4xl md:text-5xl font-bold gradient-text mb-4" data-aos="fade-up">
             {project.Title}
           </h1>
@@ -189,6 +189,24 @@ const ProjectDetail = () => {
             {project.Description}
           </p>
         </div>
+
+        {codeUrl && (
+          <div className="flex flex-wrap gap-4 mb-12" data-aos="fade-up">
+            <a
+              href={codeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-6 py-3 rounded-lg font-medium hover:scale-105 transition-all flex items-center gap-2 text-white"
+              style={{
+                background: 'linear-gradient(135deg, #8B5CF6, #10B981)',
+                boxShadow: '0 4px 20px rgba(139, 92, 246, 0.3)'
+              }}
+            >
+              <Github className="w-5 h-5" />
+              View on Github
+            </a>
+          </div>
+        )}
 
         {/* Project Image Carousel */}
         {images.length > 0 && (
@@ -228,14 +246,14 @@ const ProjectDetail = () => {
                 <>
                   <button
                     onClick={(e) => { e.stopPropagation(); prevImage(); }}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 p-3 glass rounded-full hover:bg-white/20 transition-all opacity-0 group-hover:opacity-100 z-10"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 p-3 glass rounded-full hover:bg-white/20 transition-all z-10"
                     aria-label="Previous image"
                   >
                     <ChevronLeft className="w-6 h-6 text-white" />
                   </button>
                   <button
                     onClick={(e) => { e.stopPropagation(); nextImage(); }}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 p-3 glass rounded-full hover:bg-white/20 transition-all opacity-0 group-hover:opacity-100 z-10"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 p-3 glass rounded-full hover:bg-white/20 transition-all z-10"
                     aria-label="Next image"
                   >
                     <ChevronRight className="w-6 h-6 text-white" />
@@ -248,6 +266,10 @@ const ProjectDetail = () => {
                 </>
               )}
             </div>
+
+            <p className="mt-3 text-center text-sm text-gray-400 sm:hidden">
+              Tap the image to enlarge
+            </p>
 
             {/* Thumbnail Navigation - Only show if multiple images */}
             {images.length > 1 && (
@@ -339,25 +361,6 @@ const ProjectDetail = () => {
           </div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex flex-wrap gap-4 mb-12" data-aos="fade-up">
-          {codeUrl && (
-            <a
-              href={codeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-6 py-3 rounded-lg font-medium hover:scale-105 transition-all flex items-center gap-2 text-white"
-              style={{
-                background: 'linear-gradient(135deg, #8B5CF6, #10B981)',
-                boxShadow: '0 4px 20px rgba(139, 92, 246, 0.3)'
-              }}
-            >
-              <Github className="w-5 h-5" />
-              View on Github
-            </a>
-          )}
-        </div>
-
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Key Features */}
           {features.length > 0 && (
@@ -422,7 +425,7 @@ const ProjectDetail = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center gap-3 p-4 sm:flex sm:items-center sm:justify-center"
             onClick={closeFullScreen}
           >
             {/* Close Button */}
@@ -439,14 +442,14 @@ const ProjectDetail = () => {
               <>
                 <button
                   onClick={(e) => { e.stopPropagation(); prevFullScreenImage(); }}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 p-4 glass rounded-full hover:bg-white/20 transition-all z-50"
+                  className="absolute left-4 top-1/2 hidden -translate-y-1/2 p-4 glass rounded-full hover:bg-white/20 transition-all z-50 sm:block"
                   aria-label="Previous image"
                 >
                   <ChevronLeft className="w-8 h-8 text-white" />
                 </button>
                 <button
                   onClick={(e) => { e.stopPropagation(); nextFullScreenImage(); }}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 p-4 glass rounded-full hover:bg-white/20 transition-all z-50"
+                  className="absolute right-4 top-1/2 hidden -translate-y-1/2 p-4 glass rounded-full hover:bg-white/20 transition-all z-50 sm:block"
                   aria-label="Next image"
                 >
                   <ChevronRight className="w-8 h-8 text-white" />
@@ -463,22 +466,43 @@ const ProjectDetail = () => {
 
             {/* Main Image - Smaller Size */}
             <div
-              className="mx-auto w-full max-h-[70vh] max-w-4xl"
+              className="mx-auto w-full max-h-[52vh] max-w-4xl sm:max-h-[70vh]"
               onClick={(event) => event.stopPropagation()}
             >
               <img
                 src={images[fullScreenIndex] || ''}
                 alt={`${project.Title || 'Project'} - Fullscreen ${fullScreenIndex + 1}`}
-                className="mx-auto max-h-[70vh] w-full rounded-xl object-contain"
+                className="mx-auto max-h-[52vh] w-full rounded-xl object-contain sm:max-h-[70vh]"
                 decoding="async"
                 onLoad={showLoadedImage}
                 onError={hideBrokenImage}
               />
             </div>
 
+            {images.length > 1 && (
+              <div className="flex items-center justify-center gap-4 sm:hidden">
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); prevFullScreenImage(); }}
+                  className="p-3 glass rounded-full hover:bg-white/20 transition-all"
+                  aria-label="Previous image"
+                >
+                  <ChevronLeft className="w-6 h-6 text-white" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); nextFullScreenImage(); }}
+                  className="p-3 glass rounded-full hover:bg-white/20 transition-all"
+                  aria-label="Next image"
+                >
+                  <ChevronRight className="w-6 h-6 text-white" />
+                </button>
+              </div>
+            )}
+
             {/* Thumbnail Strip at bottom */}
             {images.length > 1 && (
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 p-2 glass rounded-xl max-w-xl overflow-x-auto">
+              <div className="relative mt-1 flex max-w-xl gap-2 overflow-x-auto rounded-xl p-2 glass sm:absolute sm:bottom-4 sm:left-1/2 sm:mt-0 sm:-translate-x-1/2">
                 {images.map((img, index) => (
                   <button
                     key={index}

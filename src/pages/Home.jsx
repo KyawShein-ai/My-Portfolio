@@ -98,12 +98,12 @@ const Home = () => {
       <div className="max-w-7xl mx-auto w-full relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Left Column - Content */}
-          <div className="space-y-6 text-center lg:text-left">
+          <div className="flex flex-col items-center gap-6 text-center lg:items-start lg:text-left">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="inline-block"
+              className="order-1 inline-block"
             >
               <span className="px-4 py-2 glass-enhanced rounded-full text-sm font-medium inline-flex items-center gap-2"
                     style={{ color: '#A78BFA' }}>
@@ -112,21 +112,34 @@ const Home = () => {
               </span>
             </motion.div>
 
-            <motion.h1
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight"
+              className="order-2 flex flex-col items-center gap-4 lg:items-start"
             >
-              <br />
-              <span className="gradient-text">Kyaw Shein</span>
-            </motion.h1>
+              <img
+                src="/profile.jpg"
+                alt="Kyaw Shein"
+                width="80"
+                height="80"
+                decoding="async"
+                className="h-20 w-20 rounded-full object-cover lg:hidden"
+                style={{ border: '2px solid rgba(139, 92, 246, 0.45)' }}
+              />
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight">
+                <span className="gradient-text">Kyaw Shein</span>
+              </h1>
+              <p className="text-base font-medium text-gray-300 md:text-lg">
+                Final-year Computer Science student · Seeking an IT Internship
+              </p>
+            </motion.div>
 
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
-              className="h-8 flex items-center justify-center lg:justify-start"
+              className="order-3 h-8 flex items-center justify-center lg:justify-start"
             >
               <span className="text-xl md:text-2xl text-gray-300 font-light">
                 {text}
@@ -138,7 +151,7 @@ const Home = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.6 }}
-              className="mx-auto max-w-xl text-base leading-relaxed text-gray-300 md:text-lg lg:mx-0"
+              className="order-4 mx-auto max-w-xl text-base leading-relaxed text-gray-300 md:text-lg lg:mx-0"
             >
               I am a final-year Computer Science student with experience in academic projects, software development, and hackathons as both a team leader and team member.
               I have a technical foundation in various programming languages and application development technologies, with a strong interest in Cloud Engineering and DevOps.
@@ -150,7 +163,7 @@ const Home = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.8 }}
-              className="flex flex-wrap gap-3 justify-center lg:justify-start"
+              className="order-8 flex flex-wrap gap-3 justify-center lg:order-5 lg:justify-start"
             >
               {techStack.map((tech) => (
                 <TechBadge key={tech} tech={tech} />
@@ -161,7 +174,7 @@ const Home = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 1 }}
-              className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start w-full sm:w-auto"
+              className="order-5 flex w-full flex-col items-center gap-4 sm:w-auto sm:flex-row sm:flex-wrap lg:order-6 lg:items-center lg:justify-start"
             >
               <a href="#portfolio" className="group w-full sm:w-auto">
                 <button className="relative px-8 py-3 rounded-lg font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2 w-full sm:w-auto"
@@ -183,13 +196,20 @@ const Home = () => {
                   Contact Me
                 </button>
               </a>
+              <a
+                href="https://drive.usercontent.google.com/download?id=1EmKEp7wYKeqm1lpXw4rogTmxFqZEFrxc&export=download"
+                download="Kyaw-Shein-CV.pdf"
+                className="text-sm font-medium text-gray-300 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white"
+              >
+                Download CV
+              </a>
             </motion.div>
 
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 1.2 }}
-              className="flex gap-4 justify-center lg:justify-start pt-4"
+              className="order-6 flex gap-4 justify-center pt-4 lg:order-7 lg:justify-start"
             >
               <SocialLink icon={Github} href="https://github.com/KyawShein-ai" label="GitHub" />
               <SocialLink icon={Linkedin} href="https://www.linkedin.com/in/kyaw-shein-324598400/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_contact_details%3BMEzaE%2FYCRYuj0PvnB%2BtNHA%3D%3D" label="LinkedIn" />

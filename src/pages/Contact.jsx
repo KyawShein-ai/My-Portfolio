@@ -111,9 +111,9 @@ const CommentCard = memo(({ comment, index, isPinned }) => (
       </div>
       
       {/* Comment Content */}
-      <div className="flex-1">
+      <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 mb-2 flex-wrap">
-          <h4 className="text-white font-semibold">{comment.Name}</h4>
+          <h4 className="text-white font-semibold break-words">{comment.Name}</h4>
           {comment.IsAdmin && (
             <span className="px-2 py-0.5 bg-gradient-to-r from-emerald-500 to-rose-500 rounded text-xs font-bold text-white">
               Admin
@@ -123,7 +123,7 @@ const CommentCard = memo(({ comment, index, isPinned }) => (
             {new Date(comment.created_at).toLocaleDateString()}
           </span>
         </div>
-        <p className="text-gray-300 leading-relaxed">{comment.Comment}</p>
+        <p className="text-gray-300 leading-relaxed break-words">{comment.Comment}</p>
       </div>
     </div>
   </motion.div>
@@ -348,7 +348,7 @@ const Contact = () => {
   };
 
   return (
-    <section id="contact" className="min-h-screen py-20 px-6 sm:px-8 lg:px-12 bg-dark-900">
+    <section id="contact" className="min-h-screen py-20 px-6 sm:px-8 lg:px-12">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -361,7 +361,7 @@ const Contact = () => {
             Get In Touch
           </h2>
           <p className="mx-auto max-w-2xl text-lg leading-relaxed text-gray-300">
-            Have a project in mind? Let&apos;s work together to bring your ideas to life
+            Leave public feedback below, or reach out directly by email or LinkedIn.
           </p>
         </motion.div>
 
@@ -373,7 +373,95 @@ const Contact = () => {
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
           >
+            <div className="mb-6 space-y-2 text-sm text-gray-300">
+              <p>
+                Email:{' '}
+                <a
+                  href="mailto:kyawshein8844@gmail.com"
+                  className="select-text text-white underline decoration-white/30 underline-offset-4 hover:text-emerald-300"
+                >
+                  kyawshein8844@gmail.com
+                </a>
+              </p>
+              <p>
+                LinkedIn:{' '}
+                <a
+                  href="https://www.linkedin.com/in/kyaw-shein-324598400/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-white underline decoration-white/30 underline-offset-4 hover:text-emerald-300"
+                >
+                  linkedin.com/in/kyaw-shein-324598400
+                </a>
+              </p>
+            </div>
             <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Name Field */}
+              <div>
+                <label htmlFor="contact-name" className="mb-2 block text-sm font-medium text-white">
+                  Name
+                </label>
+                <div className="relative group">
+                  <User className="absolute left-4 top-4 w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
+                  <input
+                    id="contact-name"
+                    type="text"
+                    name="name"
+                    placeholder="Your Name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                    maxLength={80}
+                    disabled={isSubmitting}
+                    className="w-full p-4 pl-12 glass rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all disabled:opacity-50"
+                  />
+                </div>
+              </div>
+
+              {/* Email Field */}
+              <div>
+                <label htmlFor="contact-email" className="mb-2 block text-sm font-medium text-white">
+                  Email
+                </label>
+                <div className="relative group">
+                  <Mail className="absolute left-4 top-4 w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
+                  <input
+                    id="contact-email"
+                    type="email"
+                    name="email"
+                    placeholder="Your Email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                    maxLength={254}
+                    disabled={isSubmitting}
+                    className="w-full p-4 pl-12 glass rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all disabled:opacity-50"
+                  />
+                </div>
+              </div>
+
+              {/* Comment Field */}
+              <div>
+                <label htmlFor="contact-comment" className="mb-2 block text-sm font-medium text-white">
+                  Comment
+                </label>
+                <div className="relative group">
+                  <MessageSquare className="absolute left-4 top-4 w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
+                  <textarea
+                    id="contact-comment"
+                    name="comment"
+                    placeholder="Your Comment"
+                    value={formData.comment}
+                    onChange={handleChange}
+                    required
+                    maxLength={2000}
+                    disabled={isSubmitting}
+                    rows="6"
+                    className="w-full p-4 pl-12 glass rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all resize-none disabled:opacity-50"
+                  />
+                </div>
+              </div>
+
               {/* Photo Upload */}
               <div>
                 <label className="block text-white font-medium mb-3 flex items-center gap-2">
@@ -421,58 +509,14 @@ const Contact = () => {
                 <p className="text-gray-500 text-sm mt-2">Max size: 5MB • Formats: JPG, PNG, GIF</p>
               </div>
 
-              {/* Name Field */}
-              <div className="relative group">
-                <User className="absolute left-4 top-4 w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
-                <input
-                  type="text"
-                  name="name"
-                  placeholder="Your Name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  required
-                  maxLength={80}
-                  disabled={isSubmitting}
-                  className="w-full p-4 pl-12 glass rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all disabled:opacity-50"
-                />
-              </div>
-
-              {/* Email Field */}
-              <div className="relative group">
-                <Mail className="absolute left-4 top-4 w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="Your Email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                  maxLength={254}
-                  disabled={isSubmitting}
-                  className="w-full p-4 pl-12 glass rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all disabled:opacity-50"
-                />
-              </div>
-
-              {/* Comment Field */}
-              <div className="relative group">
-                <MessageSquare className="absolute left-4 top-4 w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
-                <textarea
-                  name="comment"
-                  placeholder="Your Comment"
-                  value={formData.comment}
-                  onChange={handleChange}
-                  required
-                  maxLength={2000}
-                  disabled={isSubmitting}
-                  rows="6"
-                  className="w-full p-4 pl-12 glass rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all resize-none disabled:opacity-50"
-                />
-              </div>
-
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full px-8 py-4 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl font-medium transition-all duration-300 hover:scale-105 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-2"
+                className="w-full px-8 py-4 rounded-xl font-medium text-white transition-all duration-300 hover:scale-105 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-2"
+                style={{
+                  background: 'linear-gradient(135deg, #8B5CF6, #10B981)',
+                  boxShadow: '0 4px 20px rgba(139, 92, 246, 0.3)'
+                }}
               >
                 <Send className="w-5 h-5" />
                 {isSubmitting ? 'Posting...' : 'Post Comment'}
@@ -540,8 +584,8 @@ const Contact = () => {
                 {/* TikTok */}
                 <SocialCard
                   icon={TikTokIcon}
-                  platform="Tiktok"
-                  username="@find_error3"
+                  platform="TikTok"
+                  username="Kyaw Shein"
                   href="https://www.tiktok.com/@find_error3?_t=ZS-90gsElcDyMi&_r=1"
                   isPrimary={false}
                   iconColor="tiktok"

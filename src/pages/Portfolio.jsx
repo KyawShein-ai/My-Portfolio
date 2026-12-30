@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, memo } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { Github, Code, Award, Boxes, Eye, ChevronDown, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -17,7 +18,7 @@ const ProjectCard = memo(({ project, index }) => {
     whileInView={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.4, delay: Math.min(index, 2) * 0.05 }}
     viewport={{ once: true, margin: '80px' }}
-    className="glass-enhanced rounded-2xl overflow-hidden group card-hover"
+    className="glass-enhanced rounded-2xl overflow-hidden group card-hover flex h-full flex-col"
   >
     <div className="aspect-video overflow-hidden" style={{ background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(16, 185, 129, 0.1))' }}>
       {imageSrc ? (
@@ -41,15 +42,15 @@ const ProjectCard = memo(({ project, index }) => {
         </div>
       )}
     </div>
-    <div className="p-6 space-y-4 relative z-10">
-      <h3 className="text-xl font-bold text-white group-hover:gradient-text transition-all">
+    <div className="flex flex-1 flex-col gap-4 p-6 relative z-10">
+      <h3 className="text-xl font-bold text-white group-hover:gradient-text transition-all line-clamp-2">
         {project.Title}
       </h3>
       <p className="text-gray-400 line-clamp-2">{project.Description}</p>
       
       {techItems.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {techItems.map((tech, i) => (
+          {techItems.slice(0, 3).map((tech, i) => (
             <span
               key={i}
               className="px-3 py-1 text-xs bg-blue-500/20 text-blue-300 rounded-full"
@@ -57,10 +58,15 @@ const ProjectCard = memo(({ project, index }) => {
               {tech}
             </span>
           ))}
+          {techItems.length > 3 && (
+            <span className="px-3 py-1 text-xs bg-blue-500/20 text-blue-300 rounded-full">
+              +{techItems.length - 3}
+            </span>
+          )}
         </div>
       )}
       
-      <div className="flex gap-3 pt-2">
+      <div className="mt-auto flex gap-3 pt-2">
         {/* View Details Button */}
         <Link
           to={`/project/${project.id}`}
@@ -190,6 +196,7 @@ const Portfolio = () => {
   const [loading, setLoading] = useState(() => readStoredArray('projects').length === 0);
   const [previewSrc, setPreviewSrc] = useState('');
   const closePreviewRef = useRef(null);
+  const dropdownRef = useRef(null);
 
   const tabs = [
     { id: 'projects', label: 'Projects', icon: Code },
@@ -239,6 +246,26 @@ const Portfolio = () => {
   }, [fetchData]);
 
   useEffect(() => {
+    if (!isDropdownOpen) return undefined;
+    const onPointerDown = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsDropdownOpen(false);
+      }
+    };
+    const onKey = (event) => {
+      if (event.key === 'Escape') setIsDropdownOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('click', onPointerDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('click', onPointerDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [isDropdownOpen]);
+
+  useEffect(() => {
     if (!previewSrc) return undefined;
     const onKey = (event) => {
       if (event.key === 'Escape') setPreviewSrc('');
@@ -268,7 +295,9 @@ const Portfolio = () => {
             Portfolio Showcase
           </h2>
           <p className="mx-auto max-w-2xl text-lg leading-relaxed text-gray-300">
-          Explore a collection of academic and practical projects developed throughout my Computer Science journey. These projects demonstrate my technical knowledge, problem-solving abilities, and experience applying programming concepts to real-world challenges. Each project represents an important step in my continuous learning and technical development.
+            Academic and practical projects.
+            <br />
+            Each one solves a real challenge.
           </p>
         </motion.div>
 
@@ -312,15 +341,18 @@ const Portfolio = () => {
           </motion.div>
 
           {/* Dropdown Navigation - Mobile */}
+          <div ref={dropdownRef} className="lg:hidden relative">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="lg:hidden relative"
           >
             <button
+              type="button"
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              aria-expanded={isDropdownOpen}
+              aria-haspopup="listbox"
               className="w-full glass-enhanced rounded-xl px-6 py-4 flex items-center justify-between text-white hover:bg-white/5 transition-all"
               style={{ border: '1px solid rgba(139, 92, 246, 0.2)' }}
             >
@@ -374,6 +406,7 @@ const Portfolio = () => {
               )}
             </AnimatePresence>
           </motion.div>
+          </div>
 
           {/* Content Area */}
           <div className="flex-1">
@@ -392,7 +425,7 @@ const Portfolio = () => {
                       <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-700 border-t-blue-500"></div>
                     </div>
                   ) : projects.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch">
                       {projects.map((project, index) => (
                         <ProjectCard key={project.id} project={project} index={index} />
                       ))}
@@ -400,7 +433,7 @@ const Portfolio = () => {
                   ) : (
                     <div className="text-center py-20 glass-enhanced rounded-2xl" style={{ border: '1px solid rgba(139, 92, 246, 0.2)' }}>
                       <p className="text-gray-400 text-lg">
-                        No projects yet. Add some in your Supabase database!
+                        Projects will appear here soon.
                       </p>
                     </div>
                   )}
@@ -429,7 +462,7 @@ const Portfolio = () => {
                   ) : (
                     <div className="text-center py-20 glass-enhanced rounded-2xl" style={{ border: '1px solid rgba(139, 92, 246, 0.2)' }}>
                       <p className="text-gray-400 text-lg">
-                        No certificates yet. Add some in your Supabase database!
+                        Certificates will appear here soon.
                       </p>
                     </div>
                   )}
@@ -456,9 +489,9 @@ const Portfolio = () => {
           </div>
         </div>
       </div>
-      {previewSrc && (
+      {previewSrc && createPortal(
         <div
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90 p-4"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90 px-4 pb-4 pt-20 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Certificate preview"
@@ -476,12 +509,13 @@ const Portfolio = () => {
           <img
             src={previewSrc}
             alt="Certificate preview"
-            className="max-h-[85vh] max-w-full object-contain"
+            className="max-h-[calc(100vh-6.5rem)] max-w-full object-contain sm:max-h-[85vh]"
             decoding="async"
             onClick={(event) => event.stopPropagation()}
             onError={hideBrokenImage}
           />
-        </div>
+        </div>,
+        document.body,
       )}
     </section>
   );

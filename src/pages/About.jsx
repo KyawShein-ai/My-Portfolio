@@ -31,9 +31,9 @@ const About = () => {
     const experience = currentYear - startYear;
 
     return [
-      { icon: Code, value: storedProjects.length || '10+', label: 'Projects Completed', delay: 0.2 },
-      { icon: Award, value: storedCertificates.length || '5+', label: 'Certificates', delay: 0.3 },
-      { icon: Calendar, value: experience || '3+', label: 'Years Experience', delay: 0.4 },
+      { icon: Code, value: String(storedProjects.length || 10), label: 'Projects Completed', delay: 0.2 },
+      { icon: Award, value: String(storedCertificates.length || 5), label: 'Certificates', delay: 0.3 },
+      { icon: Calendar, value: String(experience || 3), label: 'Years Experience', delay: 0.4 },
     ];
   }, []);
 
@@ -63,7 +63,7 @@ const About = () => {
             whileInView={{ opacity: 1 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="relative h-96 flex items-center justify-center"
+            className="relative flex min-h-[36rem] items-start justify-center pt-2 sm:min-h-[38rem]"
           >
             <DroppingPhoto />
           </motion.div>
@@ -92,8 +92,8 @@ const About = () => {
             I am eager to expand my technical capabilities, learn industry-relevant technologies, and gain practical experience in a professional IT environment through an internship opportunity.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
-              <a href="https://drive.usercontent.google.com/download?id=1EmKEp7wYKeqm1lpXw4rogTmxFqZEFrxc&export=download" download="Kyaw-Shein-CV.pdf" className="w-full lg:w-auto">
-                <button className="px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2"
+              <a href="https://drive.usercontent.google.com/download?id=1EmKEp7wYKeqm1lpXw4rogTmxFqZEFrxc&export=download" download="Kyaw-Shein-CV.pdf" className="w-full sm:w-auto">
+                <button className="w-full sm:w-auto px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2"
                         style={{
                           background: 'linear-gradient(135deg, #8B5CF6, #10B981)',
                           boxShadow: '0 4px 20px rgba(139, 92, 246, 0.3)'
@@ -104,8 +104,8 @@ const About = () => {
                   Download CV
                 </button>
               </a>
-              <a href="#portfolio">
-                <button className="px-6 py-3 glass-enhanced rounded-lg font-medium transition-all duration-300 hover:scale-105"
+              <a href="#portfolio" className="w-full sm:w-auto">
+                <button className="w-full sm:w-auto px-6 py-3 glass-enhanced rounded-lg font-medium transition-all duration-300 hover:scale-105"
                         style={{ border: '1px solid rgba(139, 92, 246, 0.3)' }}
                         onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(139, 92, 246, 0.1)'}
                         onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)'}>

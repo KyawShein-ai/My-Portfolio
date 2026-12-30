@@ -76,7 +76,7 @@ const DroppingPhoto = () => {
   return (
     <div 
       ref={containerRef}
-      className="relative w-full h-full flex items-center justify-center"
+      className="relative flex w-full flex-col items-center justify-start"
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={handleMouseLeave}
@@ -85,11 +85,10 @@ const DroppingPhoto = () => {
       {/* Connecting Line from Top - Realistic String */}
       <motion.div
         initial={{ height: 0, opacity: 0 }}
-        animate={startAnimation ? { height: '180px', opacity: 1 } : {}}
+        animate={startAnimation ? { height: '72px', opacity: 1 } : {}}
         transition={{ duration: 1.2, ease: "easeOut" }}
-        className="absolute top-0 left-1/2 transform -translate-x-1/2 z-10"
+        className="relative z-10"
         style={{ 
-          top: '-80px',
           x: springX,
         }}
       >
@@ -129,10 +128,11 @@ const DroppingPhoto = () => {
           scale: springScale,
           transformStyle: 'preserve-3d'
         }}
-        className="relative z-20"
+        className="relative z-20 flex flex-col items-center"
       >
         {/* Enhanced Floating Animation */}
         <motion.div
+          className="flex flex-col items-center"
           animate={inView ? {
             y: [-8, 8, -8],
             rotateZ: [-2, 2, -2],
@@ -213,27 +213,28 @@ const DroppingPhoto = () => {
                   />
                 </motion.div>
                 
-                {/* Name Tag with 3D Effect */}
-                <motion.div
-                  initial={{ y: 20, opacity: 0, z: 0 }}
-                  animate={startAnimation ? { y: 0, opacity: 1, z: 10 } : {}}
-                  transition={{ duration: 0.6, delay: 2 }}
-                  className="absolute bottom-4 left-4 right-4"
-                  style={{ transform: 'translateZ(10px)' }}
-                >
-                  <div className="rounded-lg border border-emerald-300/20 bg-black/80 p-4 shadow-lg">
-                    <h3 className="text-white font-bold text-xl mb-1">Kyaw Shein</h3>
-                    <p className="text-emerald-300 text-sm font-medium">Aspiring IT Professional</p>
-                    {/* Shine effect on name tag */}
-                    <motion.div
-                      className="absolute inset-0 bg-gradient-to-r from-transparent via-emerald-300/15 to-transparent rounded-lg"
-                      animate={inView ? { x: [-100, 200] } : { x: 0 }}
-                      transition={inView ? { duration: 3, repeat: Infinity, delay: 3 } : { duration: 0.2 }}
-                    />
-                  </div>
-                </motion.div>
               </div>
               
+            </div>
+          </motion.div>
+
+          {/* Name Tag with 3D Effect */}
+          <motion.div
+            initial={{ y: 20, opacity: 0, z: 0 }}
+            animate={startAnimation ? { y: 0, opacity: 1, z: 10 } : {}}
+            transition={{ duration: 0.6, delay: 2 }}
+            className="relative mt-4 w-72"
+            style={{ transform: 'translateZ(10px)' }}
+          >
+            <div className="relative overflow-hidden rounded-lg border border-emerald-300/20 bg-black/80 p-4 shadow-lg">
+              <h3 className="text-white font-bold text-xl mb-1">Kyaw Shein</h3>
+              <p className="text-emerald-300 text-sm font-medium">Aspiring IT Professional</p>
+              {/* Shine effect on name tag */}
+              <motion.div
+                className="absolute inset-0 bg-gradient-to-r from-transparent via-emerald-300/15 to-transparent rounded-lg"
+                animate={inView ? { x: [-100, 200] } : { x: 0 }}
+                transition={inView ? { duration: 3, repeat: Infinity, delay: 3 } : { duration: 0.2 }}
+              />
             </div>
           </motion.div>
         </motion.div>
