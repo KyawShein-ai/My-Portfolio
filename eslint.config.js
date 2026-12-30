@@ -44,7 +44,7 @@ export default [
     },
   },
   {
-    files: ['src/components/OrbitingSkills.jsx'],
+    files: ['src/components/OrbitingSkills.jsx', 'src/components/AboutPortraitScene.jsx'],
     rules: {
       // These files pass Three.js props through React Three Fiber, not DOM attributes.
       'react/no-unknown-property': 'off',
