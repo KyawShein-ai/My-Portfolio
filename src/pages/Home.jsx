@@ -196,13 +196,6 @@ const Home = () => {
                   Contact Me
                 </button>
               </a>
-              <a
-                href="https://drive.usercontent.google.com/download?id=1EmKEp7wYKeqm1lpXw4rogTmxFqZEFrxc&export=download"
-                download="Kyaw-Shein-CV.pdf"
-                className="text-sm font-medium text-gray-300 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white"
-              >
-                Download CV
-              </a>
             </motion.div>
 
             <motion.div

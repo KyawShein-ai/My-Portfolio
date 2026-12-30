@@ -1,4 +1,4 @@
-import { BrowserRouter, Link, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import Navbar from './components/Navbar';
@@ -15,30 +15,12 @@ const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 const NAV_OFFSET = 84;
-const CONTACT_EMAIL = 'kyawshein8844@gmail.com';
-const LINKEDIN_URL = 'https://www.linkedin.com/in/kyaw-shein-324598400/';
 
 const Footer = () => (
   <footer className="relative z-10 border-t border-white/10 py-6 text-center">
     <p className="text-sm text-gray-400">
       © {new Date().getFullYear()} Kyaw Shein. All rights reserved.
     </p>
-    <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
-      <Link to="/#portfolio" className="text-gray-300 transition-colors hover:text-white">
-        Portfolio
-      </Link>
-      <a href={`mailto:${CONTACT_EMAIL}`} className="text-gray-300 transition-colors hover:text-white">
-        {CONTACT_EMAIL}
-      </a>
-      <a
-        href={LINKEDIN_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-gray-300 transition-colors hover:text-white"
-      >
-        LinkedIn
-      </a>
-    </div>
   </footer>
 );
 

@@ -373,29 +373,54 @@ const Contact = () => {
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
           >
-            <div className="mb-6 space-y-2 text-sm text-gray-300">
-              <p>
-                Email:{' '}
-                <a
-                  href="mailto:kyawshein8844@gmail.com"
-                  className="select-text text-white underline decoration-white/30 underline-offset-4 hover:text-emerald-300"
-                >
-                  kyawshein8844@gmail.com
-                </a>
-              </p>
-              <p>
-                LinkedIn:{' '}
-                <a
-                  href="https://www.linkedin.com/in/kyaw-shein-324598400/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-white underline decoration-white/30 underline-offset-4 hover:text-emerald-300"
-                >
-                  linkedin.com/in/kyaw-shein-324598400
-                </a>
-              </p>
-            </div>
             <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Photo Upload */}
+              <div>
+                <label className="block text-white font-medium mb-3 flex items-center gap-2">
+                  <ImageIcon className="w-5 h-5 text-blue-500" />
+                  Profile Photo (Optional)
+                </label>
+                <div className="flex items-center gap-4">
+                  <label className="relative cursor-pointer group">
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/gif,image/webp"
+                      onChange={handlePhotoChange}
+                      disabled={isSubmitting}
+                      className="hidden"
+                    />
+                    <div className="px-6 py-3 glass rounded-xl hover:bg-white/10 transition-all flex items-center gap-2 border border-blue-500/30 hover:border-blue-500/50">
+                      <Upload className="w-5 h-5 text-blue-500" />
+                      <span className="text-white">{formData.photo ? 'Change Photo' : 'Choose Photo'}</span>
+                    </div>
+                  </label>
+                  
+                  {photoPreview && (
+                    <div className="relative">
+                      <img
+                        src={photoPreview}
+                        alt="Preview"
+                        className="h-16 w-16 rounded-full border-2 border-blue-500 object-cover"
+                        width="64"
+                        height="64"
+                        decoding="async"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormData(prev => ({ ...prev, photo: null }));
+                          setPhotoPreview(null);
+                        }}
+                        className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center text-white text-xs hover:bg-red-600 transition-colors"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <p className="text-gray-500 text-sm mt-2">Max size: 5MB • Formats: JPG, PNG, GIF</p>
+              </div>
+
               {/* Name Field */}
               <div>
                 <label htmlFor="contact-name" className="mb-2 block text-sm font-medium text-white">
@@ -460,53 +485,6 @@ const Contact = () => {
                     className="w-full p-4 pl-12 glass rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all resize-none disabled:opacity-50"
                   />
                 </div>
-              </div>
-
-              {/* Photo Upload */}
-              <div>
-                <label className="block text-white font-medium mb-3 flex items-center gap-2">
-                  <ImageIcon className="w-5 h-5 text-blue-500" />
-                  Profile Photo (Optional)
-                </label>
-                <div className="flex items-center gap-4">
-                  <label className="relative cursor-pointer group">
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/gif,image/webp"
-                      onChange={handlePhotoChange}
-                      disabled={isSubmitting}
-                      className="hidden"
-                    />
-                    <div className="px-6 py-3 glass rounded-xl hover:bg-white/10 transition-all flex items-center gap-2 border border-blue-500/30 hover:border-blue-500/50">
-                      <Upload className="w-5 h-5 text-blue-500" />
-                      <span className="text-white">{formData.photo ? 'Change Photo' : 'Choose Photo'}</span>
-                    </div>
-                  </label>
-                  
-                  {photoPreview && (
-                    <div className="relative">
-                      <img
-                        src={photoPreview}
-                        alt="Preview"
-                        className="h-16 w-16 rounded-full border-2 border-blue-500 object-cover"
-                        width="64"
-                        height="64"
-                        decoding="async"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setFormData(prev => ({ ...prev, photo: null }));
-                          setPhotoPreview(null);
-                        }}
-                        className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center text-white text-xs hover:bg-red-600 transition-colors"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  )}
-                </div>
-                <p className="text-gray-500 text-sm mt-2">Max size: 5MB • Formats: JPG, PNG, GIF</p>
               </div>
 
               <button
