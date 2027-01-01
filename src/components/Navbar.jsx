@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
+import { motion, useReducedMotion, useScroll } from 'framer-motion';
 
 const NAV_OFFSET = 84;
 
@@ -13,10 +14,13 @@ const navItems = [
 
 const Navbar = () => {
     const location = useLocation();
+    const { scrollYProgress } = useScroll();
+    const reducedMotion = useReducedMotion();
     const isHome = location.pathname === '/';
     const [isOpen, setIsOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
-    const [activeSection, setActiveSection] = useState("home");
+    const [visibleSection, setVisibleSection] = useState("home");
+    const activeSection = isHome ? visibleSection : 'portfolio';
     const [isCompact, setIsCompact] = useState(() => window.matchMedia('(max-width: 767px)').matches);
 
     useEffect(() => {
@@ -46,43 +50,38 @@ const Navbar = () => {
     }, []);
 
     useEffect(() => {
-        if (typeof IntersectionObserver === 'undefined') return undefined;
-        let sectionObserver;
-        const visible = new Map();
-        const watchSections = () => {
-            const sections = navItems
-                .map((item) => document.querySelector(item.href))
-                .filter(Boolean);
-            if (sections.length < navItems.length) return false;
-            sectionObserver = new IntersectionObserver((entries) => {
-                entries.forEach((entry) => {
-                    visible.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
-                });
-                let bestId = '';
-                let bestRatio = 0;
-                visible.forEach((ratio, id) => {
-                    if (ratio > bestRatio) {
-                        bestRatio = ratio;
-                        bestId = id;
-                    }
-                });
-                if (bestId) setActiveSection((prev) => (prev === bestId ? prev : bestId));
-            }, { rootMargin: '-20% 0px -55% 0px', threshold: [0.15, 0.4, 0.75] });
-            sections.forEach((section) => sectionObserver.observe(section));
-            return true;
-        };
-
-        if (watchSections()) return () => sectionObserver.disconnect();
-
-        const domObserver = new MutationObserver(() => {
-            if (watchSections()) domObserver.disconnect();
+        // Tab switches and async content can change the page height without scrolling.
+        if (typeof ResizeObserver === 'undefined') return undefined;
+        const observer = new ResizeObserver(() => {
+            const range = document.documentElement.scrollHeight - window.innerHeight;
+            scrollYProgress.set(range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0);
         });
-        domObserver.observe(document.body, { childList: true, subtree: true });
-        return () => {
-            domObserver.disconnect();
-            if (sectionObserver) sectionObserver.disconnect();
+        observer.observe(document.body);
+        return () => observer.disconnect();
+    }, [scrollYProgress]);
+
+    useEffect(() => {
+        if (!isHome || typeof IntersectionObserver === 'undefined') return undefined;
+        const sections = navItems.map(({ href }) => document.querySelector(href)).filter(Boolean);
+        let observer;
+        const watchSections = () => {
+            observer?.disconnect();
+            // A narrow reading line works even for sections taller than the viewport.
+            const height = window.innerHeight;
+            const line = Math.min(height - 1, Math.max(NAV_OFFSET + 1, Math.round(height * 0.25)));
+            observer = new IntersectionObserver((entries) => {
+                const current = entries.find((entry) => entry.isIntersecting);
+                if (current) setVisibleSection(current.target.id);
+            }, { rootMargin: `-${line}px 0px -${height - line - 1}px 0px` });
+            sections.forEach((section) => observer.observe(section));
         };
-    }, [location.pathname]);
+        watchSections();
+        window.addEventListener('resize', watchSections);
+        return () => {
+            window.removeEventListener('resize', watchSections);
+            observer.disconnect();
+        };
+    }, [isHome]);
 
     useEffect(() => {
         if (!isOpen) {
@@ -108,24 +107,25 @@ const Navbar = () => {
             const top = section.getBoundingClientRect().top + window.scrollY - NAV_OFFSET;
             window.scrollTo({
                 top: top,
-                behavior: "smooth"
+                behavior: reducedMotion ? "auto" : "smooth"
             });
         }
         setIsOpen(false);
     };
 
     return (
-        <nav
+        <motion.nav
+            layoutRoot
             className="fixed top-0 z-50 w-full transition-colors duration-300"
             style={{
                 backgroundColor: isOpen
                     ? '#1A1232'
                     : scrolled
-                    ? (isCompact ? 'rgba(26, 18, 50, 0.96)' : 'rgba(26, 18, 50, 0.8)')
+                    ? (isCompact ? 'rgba(18, 14, 34, 0.96)' : 'rgba(18, 14, 34, 0.82)')
                     : 'transparent',
                 backdropFilter: scrolled && !isCompact ? 'blur(12px)' : 'none',
                 WebkitBackdropFilter: scrolled && !isCompact ? 'blur(12px)' : 'none',
-                borderBottom: scrolled ? '1px solid rgba(139, 92, 246, 0.1)' : 'none'
+                borderBottom: scrolled ? '1px solid rgba(255, 255, 255, 0.08)' : 'none'
             }}
         >
             <div className="px-6 sm:px-8 lg:px-12">
@@ -136,13 +136,7 @@ const Navbar = () => {
                         <Link
                             to={sectionTo("#home")}
                             onClick={(e) => scrollToSection(e, "#home")}
-                            className="text-xl font-bold"
-                            style={{
-                                background: 'linear-gradient(135deg, #A78BFA, #10B981)',
-                                WebkitBackgroundClip: 'text',
-                                WebkitTextFillColor: 'transparent',
-                                backgroundClip: 'text'
-                            }}
+                            className="text-xl font-bold tracking-tight gradient-text"
                         >
                             KYAWSHEIN
                         </Link>
@@ -156,31 +150,18 @@ const Navbar = () => {
                                     key={item.label}
                                     to={sectionTo(item.href)}
                                     onClick={(e) => scrollToSection(e, item.href)}
-                                    className="group relative px-1 py-2 text-sm font-medium"
+                                    aria-current={activeSection === item.href.substring(1) ? 'location' : undefined}
+                                    className="relative px-1 py-2 text-sm font-medium text-body transition-colors hover:text-accent-hover aria-[current=location]:text-heading"
                                 >
-                                    <span
-                                        className={`relative z-10 transition-colors duration-300 ${
-                                            activeSection === item.href.substring(1)
-                                                ? "font-semibold"
-                                                : "text-slate-300 group-hover:text-white"
-                                        }`}
-                                        style={activeSection === item.href.substring(1) ? {
-                                            background: 'linear-gradient(135deg, #A78BFA, #10B981)',
-                                            WebkitBackgroundClip: 'text',
-                                            WebkitTextFillColor: 'transparent',
-                                            backgroundClip: 'text'
-                                        } : {}}
-                                    >
-                                        {item.label}
-                                    </span>
-                                    <span
-                                        className={`absolute bottom-0 left-0 w-full h-0.5 transform origin-left transition-transform duration-300 ${
-                                            activeSection === item.href.substring(1)
-                                                ? "scale-x-100"
-                                                : "scale-x-0 group-hover:scale-x-100"
-                                        }`}
-                                        style={{ background: 'linear-gradient(90deg, #8B5CF6, #10B981)' }}
-                                    />
+                                    {item.label}
+                                    {activeSection === item.href.substring(1) && (
+                                        <motion.span
+                                            aria-hidden="true"
+                                            layoutId="nav-indicator"
+                                            transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 32 }}
+                                            className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-accent"
+                                        />
+                                    )}
                                 </Link>
                             ))}
                         </div>
@@ -193,7 +174,7 @@ const Navbar = () => {
                             onClick={() => setIsOpen(!isOpen)}
                             aria-label={isOpen ? "Close menu" : "Open menu"}
                             aria-expanded={isOpen}
-                            className={`relative p-2 text-slate-300 hover:text-white transition-transform duration-300 ease-in-out transform ${
+                            className={`relative p-2 text-body hover:text-heading transition-transform duration-300 ease-in-out transform ${
                                 isOpen ? "rotate-90 scale-125" : "rotate-0 scale-100"
                             }`}
                         >
@@ -224,29 +205,22 @@ const Navbar = () => {
                                 onClick={(e) => scrollToSection(e, item.href)}
                                 className={`relative inline-block px-4 py-3 text-lg font-medium transition-all duration-300 ease ${
                                     activeSection === item.href.substring(1)
-                                        ? "font-semibold"
-                                        : "text-slate-300 hover:text-white"
+                                        ? "font-semibold text-accent-hover"
+                                        : "text-body hover:text-heading"
                                 }`}
                                 style={{
-                                    ...(activeSection === item.href.substring(1) ? {
-                                        background: 'linear-gradient(135deg, #A78BFA, #10B981)',
-                                        WebkitBackgroundClip: 'text',
-                                        WebkitTextFillColor: 'transparent',
-                                        backgroundClip: 'text'
-                                    } : {}),
                                     transitionDelay: `${index * 100}ms`,
-                                    transform: isOpen ? "translateX(0)" : "translateX(50px)",
+                                    transform: isOpen || reducedMotion ? "translateX(0)" : "translateX(50px)",
                                     opacity: isOpen ? 1 : 0,
                                 }}
                             >
                                 {item.label}
                                 <span
-                                    className={`absolute bottom-1 left-4 right-4 h-0.5 transform origin-left transition-transform duration-300 ${
+                                    className={`absolute bottom-1 left-4 right-4 h-0.5 bg-accent transform origin-left transition-transform duration-300 ${
                                         activeSection === item.href.substring(1)
                                             ? "scale-x-100"
                                             : "scale-x-0"
                                     }`}
-                                    style={{ background: 'linear-gradient(90deg, #8B5CF6, #10B981)' }}
                                 />
                             </Link>
                         ))}
@@ -254,7 +228,12 @@ const Navbar = () => {
                 </div>
                 </div>
             </div>
-        </nav>
+            <motion.div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-gradient-to-r from-accent to-status opacity-75"
+                style={{ scaleX: scrollYProgress }}
+            />
+        </motion.nav>
     );
 };
 

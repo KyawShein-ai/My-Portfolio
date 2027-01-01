@@ -19,44 +19,32 @@ const TikTokIcon = ({ className }) => (
   </svg>
 );
 
-const SocialCard = memo(({ icon: Icon, platform, username, href, isPrimary, iconColor }) => (
+const SocialCard = memo(({ icon: Icon, platform, username, href, isPrimary }) => (
   <a
     href={href}
     target="_blank"
     rel="noopener noreferrer"
     className={`glass rounded-xl p-5 hover:bg-white/10 transition-all duration-300 group border ${
       isPrimary 
-        ? 'border-emerald-500/50 hover:border-emerald-500 lg:col-span-2' 
-        : 'border-rose-500/20 hover:border-rose-500/50'
+        ? 'border-accent/40 hover:border-accent-hover lg:col-span-2'
+        : 'hover:border-accent/40'
     }`}
   >
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-4">
-        <div className={`p-3 rounded-xl ${
-          iconColor === 'linkedin' ? 'bg-blue-500/20' :
-          iconColor === 'instagram' ? 'bg-pink-500/20' :
-          iconColor === 'youtube' ? 'bg-red-500/20' :
-          iconColor === 'github' ? 'bg-gray-500/20' :
-          iconColor === 'tiktok' ? 'bg-black/40' : 'bg-purple-500/20'
-        }`}>
-          <Icon className={`w-6 h-6 ${
-            iconColor === 'linkedin' ? 'text-blue-400' :
-            iconColor === 'instagram' ? 'text-pink-400' :
-            iconColor === 'youtube' ? 'text-red-400' :
-            iconColor === 'github' ? 'text-gray-300' :
-            iconColor === 'tiktok' ? 'text-white' : 'text-purple-400'
-          } group-hover:scale-110 transition-transform`} />
+        <div className={`p-3 rounded-xl ${isPrimary ? 'bg-accent/15 text-accent-hover' : 'bg-white/5 text-body'}`}>
+          <Icon className="w-6 h-6 group-hover:text-accent-hover motion-safe:group-hover:scale-110 transition" />
         </div>
         <div>
-          <div className="text-white font-semibold text-lg">
+          <div className="text-heading font-semibold text-lg">
             {isPrimary ? "Let's Connect" : platform}
           </div>
-          <div className="text-gray-400 text-sm">
+          <div className="text-body text-sm">
             {isPrimary ? 'on LinkedIn' : username}
           </div>
         </div>
       </div>
-      <ExternalLink className="w-5 h-5 text-gray-400 group-hover:text-white transition-colors" />
+      <ExternalLink className="w-5 h-5 text-muted group-hover:text-accent-hover transition-colors" />
     </div>
   </a>
 ));
@@ -78,15 +66,15 @@ const CommentCard = memo(({ comment, index, isPinned }) => {
     viewport={{ once: true, margin: '80px' }}
     className={`rounded-xl p-6 transition-colors ${
       isPinned 
-        ? 'bg-gradient-to-r from-emerald-500/10 via-rose-500/10 to-gold-500/10 border-2 border-emerald-500/30 hover:border-emerald-500/50' 
+        ? 'glass-enhanced border-l-[3px] border-l-prestige'
         : 'glass hover:bg-white/5'
     }`}
   >
     {/* Pinned Header */}
     {isPinned && (
       <div className="flex items-center gap-2 mb-4 pb-3 border-b border-white/10">
-        <Pin className="w-4 h-4 text-emerald-400" />
-        <span className="text-emerald-400 text-sm font-semibold uppercase tracking-wide">Pinned Comment</span>
+        <Pin className="w-4 h-4 text-prestige" />
+        <span className="eyebrow text-prestige">Pinned Comment</span>
       </div>
     )}
 
@@ -97,7 +85,7 @@ const CommentCard = memo(({ comment, index, isPinned }) => {
           <img
             src={photoSrc}
             alt={comment.Name || 'Comment'}
-            className="h-12 w-12 rounded-full border-2 border-emerald-500/30 object-cover"
+            className="h-12 w-12 rounded-full border-2 border-white/10 object-cover"
             width="48"
             height="48"
             loading="lazy"
@@ -109,8 +97,8 @@ const CommentCard = memo(({ comment, index, isPinned }) => {
             onError={hideBrokenImage}
           />
         ) : (
-          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-500 to-rose-500 flex items-center justify-center">
-            <span className="text-white font-bold text-lg">
+          <div className="w-12 h-12 rounded-full bg-accent/15 flex items-center justify-center">
+            <span className="text-heading font-bold text-lg">
               {(comment.Name || '?').charAt(0).toUpperCase()}
             </span>
           </div>
@@ -120,19 +108,19 @@ const CommentCard = memo(({ comment, index, isPinned }) => {
       {/* Comment Content */}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 mb-2 flex-wrap">
-          <h4 className="text-white font-semibold break-words">{comment.Name}</h4>
+          <h4 className="text-heading font-semibold break-words">{comment.Name}</h4>
           {comment.IsAdmin && (
-            <span className="px-2 py-0.5 bg-gradient-to-r from-emerald-500 to-rose-500 rounded text-xs font-bold text-white">
+            <span className="eyebrow px-2 py-0.5 bg-status/10 rounded text-status">
               Admin
             </span>
           )}
           {postedLabel ? (
-            <span className="text-gray-500 text-xs">
+            <span className="text-muted text-xs">
               {postedLabel}
             </span>
           ) : null}
         </div>
-        <p className="text-gray-300 leading-relaxed break-words">{comment.Comment}</p>
+        <p className="text-body leading-relaxed break-words">{comment.Comment}</p>
       </div>
     </div>
   </motion.div>
@@ -142,6 +130,12 @@ const CommentCard = memo(({ comment, index, isPinned }) => {
 CommentCard.displayName = 'CommentCard';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const feedbackAlert = Swal.mixin({
+  background: '#120E22',
+  color: '#F4F1FA',
+  confirmButtonColor: '#8B7CFF',
+  customClass: { confirmButton: '!text-midnight-950' },
+});
 const PHOTO_EXTENSIONS = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
@@ -198,22 +192,22 @@ const Contact = () => {
       const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
       if (file.size > 5 * 1024 * 1024) {
         e.target.value = '';
-        Swal.fire({
+        feedbackAlert.fire({
           title: 'Error!',
           text: 'Photo size must be less than 5MB',
           icon: 'error',
-          confirmButtonColor: '#3b82f6',
+          iconColor: '#F07178',
         });
         return;
       }
 
       if (!allowedTypes.has(file.type)) {
         e.target.value = '';
-        Swal.fire({
+        feedbackAlert.fire({
           title: 'Error!',
           text: 'Please upload a JPG, PNG, GIF, or WebP image',
           icon: 'error',
-          confirmButtonColor: '#3b82f6',
+          iconColor: '#F07178',
         });
         return;
       }
@@ -239,18 +233,18 @@ const Contact = () => {
     const email = formData.email.trim();
     const comment = formData.comment.trim();
     if (!name || !email || !comment || name.length > 80 || email.length > 254 || comment.length > 2000 || !EMAIL_PATTERN.test(email)) {
-      Swal.fire({
+      feedbackAlert.fire({
         title: 'Error!',
         text: 'Enter a name, a valid email, and a comment under 2000 characters.',
         icon: 'error',
-        confirmButtonColor: '#3b82f6',
+        iconColor: '#F07178',
       });
       return;
     }
     submitLock.current = true;
     setIsSubmitting(true);
 
-    Swal.fire({
+    feedbackAlert.fire({
       title: 'Posting...',
       text: 'Please wait while we post your comment',
       allowOutsideClick: false,
@@ -325,11 +319,11 @@ const Contact = () => {
 
       if (error) throw error;
 
-      Swal.fire({
+      feedbackAlert.fire({
         title: 'Success!',
         text: 'Your comment has been posted successfully!',
         icon: 'success',
-        confirmButtonColor: '#3b82f6',
+        iconColor: '#2DD4BF',
         timer: 3000,
       });
 
@@ -345,11 +339,11 @@ const Contact = () => {
       }
     } catch (error) {
       console.error('Error posting comment:', error);
-      Swal.fire({
+      feedbackAlert.fire({
         title: 'Error!',
         text: 'Something went wrong. Please try again.',
         icon: 'error',
-        confirmButtonColor: '#3b82f6',
+        iconColor: '#F07178',
       });
     } finally {
       submitLock.current = false;
@@ -370,7 +364,7 @@ const Contact = () => {
           <h2 className="text-4xl md:text-5xl font-bold gradient-text mb-4">
             Get In Touch
           </h2>
-          <p className="mx-auto max-w-2xl text-lg leading-relaxed text-gray-300">
+          <p className="mx-auto max-w-2xl text-lg leading-relaxed text-body">
             Leave public feedback below, or reach out directly by email or LinkedIn.
           </p>
         </motion.div>
@@ -383,14 +377,14 @@ const Contact = () => {
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
           >
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="glass-enhanced rounded-2xl p-7 space-y-6 text-heading">
               {/* Photo Upload */}
               <div>
-                <label htmlFor="contact-photo" className="block text-white font-medium mb-3 flex items-center gap-2">
-                  <ImageIcon className="w-5 h-5 text-blue-500" />
+                <label htmlFor="contact-photo" className="font-medium mb-3 flex items-center gap-2">
+                  <ImageIcon className="w-5 h-5 text-accent" />
                   Profile Photo (Optional)
                 </label>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-4">
                   <label htmlFor="contact-photo" className="relative cursor-pointer group">
                     <input
                       id="contact-photo"
@@ -400,9 +394,9 @@ const Contact = () => {
                       disabled={isSubmitting}
                       className="hidden"
                     />
-                    <div className="px-6 py-3 glass rounded-xl hover:bg-white/10 transition-all flex items-center gap-2 border border-blue-500/30 hover:border-blue-500/50">
-                      <Upload className="w-5 h-5 text-blue-500" />
-                      <span className="text-white">{formData.photo ? 'Change Photo' : 'Choose Photo'}</span>
+                    <div className="px-6 py-3 glass rounded-xl hover:bg-accent/10 transition-colors flex items-center gap-2 border-accent/40 hover:border-accent-hover">
+                      <Upload className="w-5 h-5 text-accent" />
+                      <span>{formData.photo ? 'Change Photo' : 'Choose Photo'}</span>
                     </div>
                   </label>
                   
@@ -411,7 +405,7 @@ const Contact = () => {
                       <img
                         src={photoPreview}
                         alt="Preview"
-                        className="h-16 w-16 rounded-full border-2 border-blue-500 object-cover"
+                        className="h-16 w-16 rounded-full border-2 border-accent object-cover"
                         width="64"
                         height="64"
                         decoding="async"
@@ -423,23 +417,23 @@ const Contact = () => {
                           setFormData(prev => ({ ...prev, photo: null }));
                           setPhotoPreview(null);
                         }}
-                        className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center text-white text-xs hover:bg-red-600 transition-colors"
+                        className="absolute -top-2 -right-2 w-6 h-6 bg-danger rounded-full flex items-center justify-center text-midnight-950 text-xs hover:brightness-110 transition"
                       >
                         ✕
                       </button>
                     </div>
                   )}
                 </div>
-                <p className="text-gray-500 text-sm mt-2">Max size: 5MB • Formats: JPG, PNG, GIF, WebP</p>
+                <p className="text-muted text-sm mt-2">Max size: 5MB • Formats: JPG, PNG, GIF, WebP</p>
               </div>
 
               {/* Name Field */}
               <div>
-                <label htmlFor="contact-name" className="mb-2 block text-sm font-medium text-white">
+                <label htmlFor="contact-name" className="mb-2 block text-sm font-medium">
                   Name
                 </label>
                 <div className="relative group">
-                  <User className="absolute left-4 top-4 w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
+                  <User className="absolute left-4 top-4 w-5 h-5 text-muted group-focus-within:text-accent transition-colors" />
                   <input
                     id="contact-name"
                     type="text"
@@ -450,18 +444,18 @@ const Contact = () => {
                     required
                     maxLength={80}
                     disabled={isSubmitting}
-                    className="w-full p-4 pl-12 glass rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all disabled:opacity-50"
+                    className="w-full p-4 pl-12 glass rounded-xl placeholder-muted focus:ring-2 focus:ring-accent transition disabled:opacity-50"
                   />
                 </div>
               </div>
 
               {/* Email Field */}
               <div>
-                <label htmlFor="contact-email" className="mb-2 block text-sm font-medium text-white">
+                <label htmlFor="contact-email" className="mb-2 block text-sm font-medium">
                   Email
                 </label>
                 <div className="relative group">
-                  <Mail className="absolute left-4 top-4 w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
+                  <Mail className="absolute left-4 top-4 w-5 h-5 text-muted group-focus-within:text-accent transition-colors" />
                   <input
                     id="contact-email"
                     type="email"
@@ -472,18 +466,18 @@ const Contact = () => {
                     required
                     maxLength={254}
                     disabled={isSubmitting}
-                    className="w-full p-4 pl-12 glass rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all disabled:opacity-50"
+                    className="w-full p-4 pl-12 glass rounded-xl placeholder-muted focus:ring-2 focus:ring-accent transition disabled:opacity-50"
                   />
                 </div>
               </div>
 
               {/* Comment Field */}
               <div>
-                <label htmlFor="contact-comment" className="mb-2 block text-sm font-medium text-white">
+                <label htmlFor="contact-comment" className="mb-2 block text-sm font-medium">
                   Comment
                 </label>
                 <div className="relative group">
-                  <MessageSquare className="absolute left-4 top-4 w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
+                  <MessageSquare className="absolute left-4 top-4 w-5 h-5 text-muted group-focus-within:text-accent transition-colors" />
                   <textarea
                     id="contact-comment"
                     name="comment"
@@ -494,7 +488,7 @@ const Contact = () => {
                     maxLength={2000}
                     disabled={isSubmitting}
                     rows="6"
-                    className="w-full p-4 pl-12 glass rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all resize-none disabled:opacity-50"
+                    className="w-full p-4 pl-12 glass rounded-xl placeholder-muted focus:ring-2 focus:ring-accent transition resize-none disabled:opacity-50"
                   />
                 </div>
               </div>
@@ -502,11 +496,7 @@ const Contact = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full px-8 py-4 rounded-xl font-medium text-white transition-all duration-300 hover:scale-105 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-2"
-                style={{
-                  background: 'linear-gradient(135deg, #8B5CF6, #10B981)',
-                  boxShadow: '0 4px 20px rgba(139, 92, 246, 0.3)'
-                }}
+                className="action-primary w-full px-8 py-4 rounded-xl font-semibold transition duration-300 motion-safe:enabled:hover:scale-105 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 <Send className="w-5 h-5" />
                 {isSubmitting ? 'Posting...' : 'Post Comment'}
@@ -525,8 +515,8 @@ const Contact = () => {
             <div className="space-y-6">
               {/* Header */}
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-1 h-8 bg-gradient-to-b from-blue-500 to-purple-600 rounded-full"></div>
-                <h3 className="text-2xl font-bold text-white">Connect With Me</h3>
+                <div className="w-1 h-8 bg-accent rounded-full"></div>
+                <h3 className="text-2xl font-bold text-heading">Connect With Me</h3>
               </div>
 
               {/* Social Cards Grid */}
@@ -538,7 +528,6 @@ const Contact = () => {
                   username="KYAW SHEIN"
                   href="https://www.linkedin.com/in/kyaw-shein-324598400/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_contact_details%3BtqpIyBWuTtyUZi5x91VNuw%3D%3D"
                   isPrimary={true}
-                  iconColor="linkedin"
                 />
 
                 {/* Instagram */}
@@ -548,7 +537,6 @@ const Contact = () => {
                   username="CODY Shein"
                   href="https://www.instagram.com/codyshein404?igsh=MWFiazQ1OW0wNHM4aw=="
                   isPrimary={false}
-                  iconColor="instagram"
                 />
 
                 {/* YouTube */}
@@ -558,7 +546,6 @@ const Contact = () => {
                   username="Kyaw Shein"
                   href="https://youtube.com/@kyawshein-xp5vk?si=sVznxf717eFRRVx_"
                   isPrimary={false}
-                  iconColor="youtube"
                 />
 
                 {/* GitHub */}
@@ -568,7 +555,6 @@ const Contact = () => {
                   username="KyawShein-ai"
                   href="https://github.com/KyawShein-ai"
                   isPrimary={false}
-                  iconColor="github"
                 />
 
                 {/* TikTok */}
@@ -578,7 +564,6 @@ const Contact = () => {
                   username="Kyaw Shein"
                   href="https://www.tiktok.com/@find_error3?_t=ZS-90gsElcDyMi&_r=1"
                   isPrimary={false}
-                  iconColor="tiktok"
                 />
               </div>
             </div>
@@ -599,7 +584,7 @@ const Contact = () => {
           
           {loadingComments ? (
             <div className="flex items-center justify-center py-12">
-              <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-700 border-t-blue-500"></div>
+              <div className="animate-spin rounded-full h-12 w-12 border-4 border-white/10 border-t-accent"></div>
             </div>
           ) : comments.length > 0 ? (
             <div className="space-y-6">
@@ -626,8 +611,8 @@ const Contact = () => {
             </div>
           ) : (
             <div className="text-center py-12 glass rounded-2xl">
-              <MessageSquare className="w-16 h-16 text-gray-600 mx-auto mb-4" />
-              <p className="text-gray-400 text-lg">No comments yet. Be the first to leave feedback!</p>
+              <MessageSquare className="w-16 h-16 text-muted mx-auto mb-4" />
+              <p className="text-body text-lg">No comments yet. Be the first to leave feedback!</p>
             </div>
           )}
         </motion.div>

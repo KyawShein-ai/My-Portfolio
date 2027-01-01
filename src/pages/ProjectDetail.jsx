@@ -2,12 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../config/supabase';
 import { ArrowLeft, Github, Code, Layers, Star, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { parseList, parseProjectImages } from '../utils/parseList';
 import { hideBrokenImage, safeHttpUrl, safeImageSrc, showLoadedImage } from '../utils/safeUrl';
 
 const ProjectDetail = () => {
   const { id } = useParams();
+  const reducedMotion = useReducedMotion();
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -106,25 +107,25 @@ const ProjectDetail = () => {
 
   // Auto-scroll main carousel
   useEffect(() => {
-    if (images.length <= 1) return;
+    if (reducedMotion || images.length <= 1) return;
 
     const interval = setInterval(() => {
       setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
     }, 3000);
 
     return () => clearInterval(interval);
-  }, [images]);
+  }, [images, reducedMotion]);
 
   // Auto-scroll fullscreen carousel
   useEffect(() => {
-    if (!isFullScreen || images.length <= 1) return;
+    if (reducedMotion || !isFullScreen || images.length <= 1) return;
 
     const interval = setInterval(() => {
       setFullScreenIndex((prevIndex) => (prevIndex + 1) % images.length);
     }, 3000);
 
     return () => clearInterval(interval);
-  }, [isFullScreen, images]);
+  }, [isFullScreen, images, reducedMotion]);
 
   useEffect(() => {
     if (!isFullScreen) return undefined;
@@ -139,7 +140,7 @@ const ProjectDetail = () => {
     return (
       <div className="min-h-screen flex items-center justify-center relative">
         <div className="aurora-bg" />
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-700" style={{ borderTopColor: '#8B5CF6' }}></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-4 border-white/10 border-t-accent"></div>
       </div>
     );
   }
@@ -149,8 +150,8 @@ const ProjectDetail = () => {
       <div className="min-h-screen flex items-center justify-center relative">
         <div className="aurora-bg" />
         <div className="text-center relative z-10">
-          <h2 className="text-2xl font-bold text-white mb-4">Project not found</h2>
-          <Link to="/" className="hover:underline" style={{ color: '#8B5CF6' }}>
+          <h2 className="text-2xl font-bold gradient-text mb-4">Project not found</h2>
+          <Link to="/" className="hover:underline text-accent hover:text-accent-hover">
             Go back home
           </Link>
         </div>
@@ -194,7 +195,7 @@ const ProjectDetail = () => {
         {/* Back Button */}
         <Link
           to="/#portfolio"
-          className="inline-flex items-center gap-2 text-gray-400 hover:text-white transition-colors mb-8"
+          className="inline-flex items-center gap-2 text-body hover:text-accent-hover transition-colors mb-8"
           data-aos="fade-right"
         >
           <ArrowLeft className="w-5 h-5" />
@@ -206,7 +207,7 @@ const ProjectDetail = () => {
           <h1 className="text-4xl md:text-5xl font-bold gradient-text mb-4" data-aos="fade-up">
             {project.Title}
           </h1>
-          <p className="text-lg leading-relaxed text-gray-300" data-aos="fade-up" data-aos-delay="100">
+          <p className="text-lg leading-relaxed text-body" data-aos="fade-up" data-aos-delay="100">
             {project.Description}
           </p>
         </div>
@@ -217,11 +218,7 @@ const ProjectDetail = () => {
               href={codeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-6 py-3 rounded-lg font-medium hover:scale-105 transition-all flex items-center gap-2 text-white"
-              style={{
-                background: 'linear-gradient(135deg, #8B5CF6, #10B981)',
-                boxShadow: '0 4px 20px rgba(139, 92, 246, 0.3)'
-              }}
+              className="action-primary px-6 py-3 rounded-lg font-semibold motion-safe:hover:scale-105 transition flex items-center gap-2"
             >
               <Github className="w-5 h-5" />
               View on Github
@@ -235,8 +232,7 @@ const ProjectDetail = () => {
             <div className="relative rounded-2xl overflow-hidden group">
               {/* Main Image Display */}
               <div
-                className="relative aspect-video"
-                style={{ background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(16, 185, 129, 0.1))' }}
+                className="relative aspect-video bg-gradient-to-br from-accent/10 to-midnight-900"
                 onClick={() => openFullScreen(currentImageIndex)}
               >
                 {paintedSlides.map((src) => (
@@ -288,7 +284,7 @@ const ProjectDetail = () => {
               )}
             </div>
 
-            <p className="mt-3 text-center text-sm text-gray-400 sm:hidden">
+            <p className="mt-3 text-center text-sm text-body sm:hidden">
               Tap the image to enlarge
             </p>
 
@@ -301,8 +297,8 @@ const ProjectDetail = () => {
                     onClick={() => setCurrentImageIndex(index)}
                     className={`flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 transition-all`}
                     style={{
-                      borderColor: index === currentImageIndex ? '#8B5CF6' : 'transparent',
-                      transform: index === currentImageIndex ? 'scale(1.05)' : 'scale(1)',
+                      borderColor: index === currentImageIndex ? '#8B7CFF' : 'transparent',
+                      transform: !reducedMotion && index === currentImageIndex ? 'scale(1.05)' : 'scale(1)',
                       opacity: index === currentImageIndex ? 1 : 0.6
                     }}
                   >
@@ -332,51 +328,48 @@ const ProjectDetail = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
           <div 
             className="glass-enhanced p-6 rounded-xl card-hover"
-            style={{ border: '1px solid rgba(139, 92, 246, 0.2)' }}
             data-aos="fade-up"
             data-aos-delay="100"
           >
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-blue-500/10 rounded-lg">
-                <Code className="w-6 h-6 text-blue-400" />
+              <div className="p-3 bg-accent/10 rounded-lg">
+                <Code className="w-6 h-6 text-accent-hover" />
               </div>
               <div>
-                <div className="text-3xl font-bold text-white">{techStack.length}</div>
-                <div className="text-sm text-gray-400">Total Technology</div>
+                <div className="text-3xl font-bold text-prestige">{techStack.length}</div>
+                <div className="text-sm text-body">Total Technology</div>
               </div>
             </div>
           </div>
 
           <div 
             className="glass-enhanced p-6 rounded-xl card-hover"
-            style={{ border: '1px solid rgba(139, 92, 246, 0.2)' }}
             data-aos="fade-up"
             data-aos-delay="200"
           >
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-purple-500/10 rounded-lg">
-                <Layers className="w-6 h-6 text-purple-400" />
+              <div className="p-3 bg-accent/10 rounded-lg">
+                <Layers className="w-6 h-6 text-accent-hover" />
               </div>
               <div>
-                <div className="text-3xl font-bold text-white">{features.length}</div>
-                <div className="text-sm text-gray-400">Key Features</div>
+                <div className="text-3xl font-bold text-prestige">{features.length}</div>
+                <div className="text-sm text-body">Key Features</div>
               </div>
             </div>
           </div>
 
           <div 
             className="glass-enhanced p-6 rounded-xl card-hover"
-            style={{ border: '1px solid rgba(139, 92, 246, 0.2)' }}
             data-aos="fade-up"
             data-aos-delay="300"
           >
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-pink-500/10 rounded-lg">
-                <Star className="w-6 h-6 text-pink-400" />
+              <div className="p-3 bg-accent/10 rounded-lg">
+                <Star className="w-6 h-6 text-accent-hover" />
               </div>
               <div>
-                <div className="text-3xl font-bold text-white">{images.length}</div>
-                <div className="text-sm text-gray-400">Project Images</div>
+                <div className="text-3xl font-bold text-prestige">{images.length}</div>
+                <div className="text-sm text-body">Project Images</div>
               </div>
             </div>
           </div>
@@ -387,22 +380,20 @@ const ProjectDetail = () => {
           {features.length > 0 && (
             <div data-aos="fade-up" data-aos-delay="100">
               <div className="flex items-center gap-3 mb-6">
-                <Star className="w-6 h-6 text-yellow-400" />
-                <h3 className="text-2xl font-bold text-white">Key Features</h3>
+                <Star className="w-6 h-6 text-prestige" />
+                <h3 className="text-2xl font-bold text-heading">Key Features</h3>
               </div>
               <div className="space-y-4">
                 {features.map((feature, i) => (
                   <div
                     key={i}
                     className="glass-enhanced p-4 rounded-xl transition-all"
-                    style={{ border: '1px solid rgba(139, 92, 246, 0.1)' }}
                   >
                     <div className="flex items-start gap-3">
-                      <div className="mt-1 w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
-                           style={{ background: 'linear-gradient(135deg, #8B5CF6, #10B981)' }}>
-                        <span className="text-white text-sm font-bold">✓</span>
+                      <div className="mt-1 w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 bg-status/10">
+                        <span className="text-status text-sm font-bold">✓</span>
                       </div>
-                      <p className="text-gray-300 leading-relaxed">{feature}</p>
+                      <p className="text-body leading-relaxed">{feature}</p>
                     </div>
                   </div>
                 ))}
@@ -414,19 +405,15 @@ const ProjectDetail = () => {
           {techStack.length > 0 && (
             <div data-aos="fade-up" data-aos-delay="200">
               <div className="flex items-center gap-3 mb-6">
-                <Code className="w-6 h-6 text-blue-400" />
-                <h3 className="text-2xl font-bold text-white">Technologies Used</h3>
+                <Code className="w-6 h-6 text-accent-hover" />
+                <h3 className="text-2xl font-bold text-heading">Technologies Used</h3>
               </div>
-              <div className="glass-enhanced p-6 rounded-xl" style={{ border: '1px solid rgba(139, 92, 246, 0.1)' }}>
+              <div className="glass-enhanced p-6 rounded-xl">
                 <div className="flex flex-wrap gap-3">
                   {techStack.map((tech, i) => (
                     <div
                       key={i}
-                      className="px-4 py-2 rounded-lg text-sm font-medium text-white hover:scale-105 transition-transform"
-                      style={{
-                        background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(16, 185, 129, 0.1))',
-                        border: '1px solid rgba(139, 92, 246, 0.2)'
-                      }}
+                      className="px-4 py-2 rounded-lg text-sm font-medium text-violet-200 bg-accent/10 border border-accent/20 motion-safe:hover:scale-105 transition-transform"
                     >
                       <Code className="w-4 h-4 inline mr-2" />
                       {tech}
@@ -537,8 +524,8 @@ const ProjectDetail = () => {
                     onClick={(e) => { e.stopPropagation(); setFullScreenIndex(index); }}
                     className="flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all"
                     style={{
-                      borderColor: index === fullScreenIndex ? '#8B5CF6' : 'transparent',
-                      transform: index === fullScreenIndex ? 'scale(1.1)' : 'scale(1)',
+                      borderColor: index === fullScreenIndex ? '#8B7CFF' : 'transparent',
+                      transform: !reducedMotion && index === fullScreenIndex ? 'scale(1.1)' : 'scale(1)',
                       opacity: index === fullScreenIndex ? 1 : 0.5
                     }}
                   >

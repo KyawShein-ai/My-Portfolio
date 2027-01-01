@@ -1,12 +1,15 @@
-import { motion, useMotionValue, useTransform, useSpring } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion, useTransform, useSpring } from 'framer-motion';
 import { useEffect, useState, useRef } from 'react';
 
 const DroppingPhoto = () => {
-  const [startAnimation, setStartAnimation] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const [startAnimation, setStartAnimation] = useState(reducedMotion);
   const [isHovered, setIsHovered] = useState(false);
   const [inView, setInView] = useState(true);
   const [prefersCoarse] = useState(() => window.matchMedia('(pointer: coarse)').matches);
   const containerRef = useRef(null);
+  const idleMotion = inView && !reducedMotion;
+  const canTilt = !prefersCoarse && !reducedMotion;
   
   // Mouse tracking
   const mouseX = useMotionValue(0);
@@ -52,7 +55,7 @@ const DroppingPhoto = () => {
 
   // Enhanced mouse move handler for more responsive tracking
   const handleMouseMove = (e) => {
-    if (prefersCoarse || !containerRef.current) return;
+    if (!canTilt || !containerRef.current) return;
     
     const rect = containerRef.current.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
@@ -78,13 +81,13 @@ const DroppingPhoto = () => {
       ref={containerRef}
       className="relative w-full h-full flex items-center justify-center"
       onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
+      onMouseEnter={() => setIsHovered(canTilt)}
       onMouseLeave={handleMouseLeave}
       style={{ perspective: '1000px' }}
     >
       {/* Connecting Line from Top - Realistic String */}
       <motion.div
-        initial={{ height: 0, opacity: 0 }}
+        initial={reducedMotion ? false : { height: 0, opacity: 0 }}
         animate={startAnimation ? { height: '180px', opacity: 1 } : {}}
         transition={{ duration: 1.2, ease: "easeOut" }}
         className="absolute top-0 left-1/2 transform -translate-x-1/2 z-10"
@@ -98,19 +101,19 @@ const DroppingPhoto = () => {
           {/* String Shadow */}
           <div className="absolute inset-0 w-1 bg-gradient-to-b from-cosmic-700 to-cosmic-600 rounded-full shadow-lg" />
           {/* String Highlight */}
-          <div className="absolute left-0 top-0 w-0.5 h-full bg-gradient-to-b from-gold-300 to-gold-500 rounded-full" />
+          <div className="absolute left-0 top-0 w-0.5 h-full bg-gradient-to-b from-prestige/60 to-prestige rounded-full" />
           {/* String Shine Effect */}
           <motion.div
-            animate={inView ? { opacity: [0.3, 0.7, 0.3] } : { opacity: 0.4 }}
-            transition={inView ? { duration: 2, repeat: Infinity } : { duration: 0.2 }}
-            className="absolute left-0.5 top-0 w-px h-full bg-emerald-200/60 rounded-full"
+            animate={idleMotion ? { opacity: [0.3, 0.7, 0.3] } : { opacity: 0.4 }}
+            transition={idleMotion ? { duration: 2, repeat: Infinity } : { duration: 0.2 }}
+            className="absolute left-0.5 top-0 w-px h-full bg-prestige/60 rounded-full"
           />
         </div>
       </motion.div>
       
       {/* 3D Dropping Photo Container */}
       <motion.div
-        initial={{ y: -400, opacity: 0, rotateZ: -10 }}
+        initial={reducedMotion ? false : { y: -400, opacity: 0, rotateZ: -10 }}
         animate={startAnimation ? { y: 0, opacity: 1, rotateZ: 0 } : {}}
         transition={{ 
           duration: 2, 
@@ -119,7 +122,7 @@ const DroppingPhoto = () => {
           stiffness: 80,
           damping: 12
         }}
-        style={prefersCoarse ? undefined : {
+        style={!canTilt ? undefined : {
           x: springX,
           y: springY,
           rotateX: springRotateX,
@@ -133,12 +136,12 @@ const DroppingPhoto = () => {
       >
         {/* Enhanced Floating Animation */}
         <motion.div
-          animate={inView ? {
+          animate={idleMotion ? {
             y: [-8, 8, -8],
             rotateZ: [-2, 2, -2],
             x: [-3, 3, -3]
           } : { y: 0, rotateZ: 0, x: 0 }}
-          transition={inView ? {
+          transition={idleMotion ? {
             duration: 6,
             repeat: Infinity,
             ease: "easeInOut",
@@ -147,7 +150,7 @@ const DroppingPhoto = () => {
         >
           {/* Photo Frame with Enhanced 3D Effect */}
           <motion.div
-            whileHover={prefersCoarse ? undefined : {
+            whileHover={!canTilt ? undefined : {
               scale: 1.08,
               rotateZ: 2,
               transition: { type: "spring", stiffness: 400, damping: 10 }
@@ -162,12 +165,12 @@ const DroppingPhoto = () => {
             <div className="absolute inset-0 translate-x-2 translate-y-2 rounded-2xl bg-black/40 shadow-lg" />
             
             {/* Main Photo Frame */}
-            <div className="relative h-full w-full rounded-2xl border border-emerald-300/20 bg-gradient-to-br from-emerald-500/25 to-rose-500/15 p-4 shadow-xl transform-gpu">
+            <div className="relative h-full w-full rounded-2xl border border-white/10 bg-gradient-to-br from-accent/20 to-midnight-900 p-4 shadow-xl transform-gpu">
               {/* Frame Inner Shadow */}
-              <div className="absolute inset-3 rounded-xl shadow-inner bg-gradient-to-br from-emerald-900/10 to-transparent" />
+              <div className="absolute inset-3 rounded-xl shadow-inner bg-gradient-to-br from-accent/10 to-transparent" />
               
               {/* Photo Container */}
-              <div className="w-full h-full rounded-xl overflow-hidden relative bg-gradient-to-br from-emerald-900/15 to-rose-900/15">
+              <div className="w-full h-full rounded-xl overflow-hidden relative bg-midnight-950">
                 <img
                   src="/profile.jpg"
                   alt="Kyaw Shein"
@@ -193,8 +196,8 @@ const DroppingPhoto = () => {
                 />
                 
                 {/* 3D Overlay Effects */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-emerald-100/10" />
-                <div className="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-rose-900/15" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-heading/10" />
+                <div className="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-midnight-900/15" />
                 
                 {/* Enhanced Interactive Light Effect */}
                 <motion.div
@@ -203,7 +206,7 @@ const DroppingPhoto = () => {
                   transition={{ duration: 0.4 }}
                 >
                   <motion.div
-                    className="absolute h-40 w-40 rounded-full bg-gradient-radial from-emerald-300/40 via-gold-200/20 to-transparent"
+                    className="absolute h-40 w-40 rounded-full bg-[radial-gradient(circle,rgba(169,155,255,0.18),transparent_70%)]"
                     style={{
                       left: springRotateY,
                       top: springRotateX,
@@ -216,20 +219,20 @@ const DroppingPhoto = () => {
                 
                 {/* Name Tag with 3D Effect */}
                 <motion.div
-                  initial={{ y: 20, opacity: 0, z: 0 }}
+                  initial={reducedMotion ? false : { y: 20, opacity: 0, z: 0 }}
                   animate={startAnimation ? { y: 0, opacity: 1, z: 10 } : {}}
                   transition={{ duration: 0.6, delay: 2 }}
                   className="absolute bottom-4 left-4 right-4"
                   style={{ transform: 'translateZ(10px)' }}
                 >
-                  <div className="rounded-lg border border-emerald-300/20 bg-black/80 p-4 shadow-lg">
-                    <h3 className="text-white font-bold text-xl mb-1">Kyaw Shein</h3>
-                    <p className="text-emerald-300 text-sm font-medium">Aspiring IT Professional</p>
+                  <div className="relative overflow-hidden rounded-lg border border-prestige/35 bg-[rgba(8,6,16,0.78)] p-4 shadow-lg">
+                    <h3 className="text-heading font-bold text-xl mb-1">Kyaw Shein</h3>
+                    <p className="text-status text-sm font-medium">Aspiring IT Professional</p>
                     {/* Shine effect on name tag */}
                     <motion.div
-                      className="absolute inset-0 bg-gradient-to-r from-transparent via-emerald-300/15 to-transparent rounded-lg"
-                      animate={inView ? { x: [-100, 200] } : { x: 0 }}
-                      transition={inView ? { duration: 3, repeat: Infinity, delay: 3 } : { duration: 0.2 }}
+                      className="absolute inset-0 bg-gradient-to-r from-transparent via-prestige/10 to-transparent rounded-lg"
+                      animate={idleMotion ? { x: [-100, 200] } : { x: 0 }}
+                      transition={idleMotion ? { duration: 3, repeat: Infinity, delay: 3 } : { duration: 0.2 }}
                     />
                   </div>
                 </motion.div>
@@ -245,7 +248,7 @@ const DroppingPhoto = () => {
       <motion.div
         className="absolute inset-0 pointer-events-none"
         animate={isHovered ? { 
-          background: 'radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.15) 0%, rgba(244, 63, 94, 0.05) 50%, transparent 70%)'
+          background: 'radial-gradient(circle at 50% 50%, rgba(139, 124, 255, 0.1), transparent 70%)'
         } : {}}
         transition={{ duration: 0.5 }}
       />

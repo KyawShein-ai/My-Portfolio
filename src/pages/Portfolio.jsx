@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef, memo } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { Github, Code, Award, Boxes, Eye, ChevronDown, X } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { parseList } from '../utils/parseList';
 import { readStoredArray, writeStoredArray } from '../utils/readStoredArray';
 import { hideBrokenImage, markCompleteImage, safeHttpUrl, safeImageSrc, showLoadedImage } from '../utils/safeUrl';
@@ -20,7 +20,7 @@ const ProjectCard = memo(({ project, index }) => {
     viewport={{ once: true, margin: '80px' }}
     className="glass-enhanced rounded-2xl overflow-hidden group card-hover flex h-full flex-col"
   >
-    <div className="aspect-video overflow-hidden" style={{ background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(16, 185, 129, 0.1))' }}>
+    <div className="aspect-video overflow-hidden bg-gradient-to-br from-accent/10 to-midnight-900">
       {imageSrc ? (
         <img
           src={imageSrc}
@@ -38,28 +38,28 @@ const ProjectCard = memo(({ project, index }) => {
         />
       ) : (
         <div className="w-full h-full flex items-center justify-center">
-          <span className="text-gray-500 text-6xl">🚀</span>
+          <span className="text-muted text-6xl">🚀</span>
         </div>
       )}
     </div>
     <div className="flex flex-1 flex-col gap-4 p-6 relative z-10">
-      <h3 className="text-xl font-bold text-white group-hover:gradient-text transition-all line-clamp-2">
+      <h3 className="text-xl font-bold text-heading group-hover:gradient-text transition-colors line-clamp-2">
         {project.Title}
       </h3>
-      <p className="text-gray-400 line-clamp-2">{project.Description}</p>
+      <p className="text-body line-clamp-2">{project.Description}</p>
       
       {techItems.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {techItems.slice(0, 3).map((tech, i) => (
             <span
               key={i}
-              className="px-3 py-1 text-xs bg-blue-500/20 text-blue-300 rounded-full"
+              className="px-3 py-1 text-xs bg-accent/10 text-violet-200 rounded-full"
             >
               {tech}
             </span>
           ))}
           {techItems.length > 3 && (
-            <span className="px-3 py-1 text-xs bg-blue-500/20 text-blue-300 rounded-full">
+            <span className="px-3 py-1 text-xs bg-accent/10 text-violet-200 rounded-full">
               +{techItems.length - 3}
             </span>
           )}
@@ -70,8 +70,7 @@ const ProjectCard = memo(({ project, index }) => {
         {/* View Details Button */}
         <Link
           to={`/project/${project.id}`}
-          className="flex-1 px-4 py-2 rounded-lg text-sm font-medium hover:scale-105 transition-all flex items-center justify-center gap-2 text-white"
-          style={{ background: 'linear-gradient(135deg, #8B5CF6, #10B981)' }}
+          className="action-primary flex-auto px-3 py-2 rounded-lg text-sm font-semibold motion-safe:hover:scale-105 transition flex items-center justify-center gap-2"
         >
           <Eye className="w-4 h-4" />
           View Details
@@ -83,8 +82,7 @@ const ProjectCard = memo(({ project, index }) => {
             href={codeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 px-4 py-2 glass-enhanced rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2"
-            style={{ border: '1px solid rgba(139, 92, 246, 0.3)' }}
+            className="flex-auto px-3 py-2 glass-enhanced border-accent/30 hover:border-accent-hover text-heading rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2"
           >
             <Github className="w-4 h-4" />
             Code
@@ -143,7 +141,7 @@ const TechStackCard = memo(({ stack }) => (
       />
       <span className="text-4xl hidden">🔧</span>
     </div>
-    <p className="text-sm font-medium text-gray-300 group-hover:text-white transition-colors">
+    <p className="text-sm font-medium text-body group-hover:text-heading transition-colors">
       {stack.language}
     </p>
   </motion.div>
@@ -160,11 +158,11 @@ const CertificateCard = memo(({ img, index, onPreview }) => {
     whileInView={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.4, delay: Math.min(index, 2) * 0.05 }}
     viewport={{ once: true, margin: '80px' }}
-    className="glass rounded-2xl overflow-hidden hover:bg-white/10 transition-colors duration-300"
+    className="glass rounded-2xl overflow-hidden border-prestige/20 hover:border-prestige/60 transition-colors duration-300"
   >
     <button
       type="button"
-      onClick={() => onPreview(imageSrc)}
+      onClick={(event) => onPreview(imageSrc, event.currentTarget)}
       className="block w-full cursor-zoom-in"
       aria-label={`Enlarge certificate ${index + 1}`}
     >
@@ -189,6 +187,7 @@ const CertificateCard = memo(({ img, index, onPreview }) => {
 CertificateCard.displayName = 'CertificateCard';
 
 const Portfolio = () => {
+  const reducedMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState('projects');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [projects, setProjects] = useState(() => readStoredArray('projects'));
@@ -196,6 +195,7 @@ const Portfolio = () => {
   const [loading, setLoading] = useState(() => readStoredArray('projects').length === 0);
   const [previewSrc, setPreviewSrc] = useState('');
   const closePreviewRef = useRef(null);
+  const previewTriggerRef = useRef(null);
   const dropdownRef = useRef(null);
 
   const tabs = [
@@ -212,8 +212,9 @@ const Portfolio = () => {
     setPreviewSrc('');
   };
 
-  const openCertificate = useCallback((src) => {
-    if (src) setPreviewSrc(src);
+  const openCertificate = useCallback((src, trigger) => {
+    previewTriggerRef.current = trigger;
+    setPreviewSrc(src);
   }, []);
 
   const fetchData = useCallback(async (isCurrent) => {
@@ -294,7 +295,7 @@ const Portfolio = () => {
           <h2 className="text-4xl md:text-5xl font-bold gradient-text mb-4">
             Portfolio Showcase
           </h2>
-          <p className="mx-auto max-w-2xl text-lg leading-relaxed text-gray-300">
+          <p className="mx-auto max-w-2xl text-lg leading-relaxed text-body">
             Academic and practical projects.
             <br />
             Each one solves a real challenge.
@@ -311,7 +312,7 @@ const Portfolio = () => {
             viewport={{ once: true }}
             className="hidden lg:block lg:w-64 flex-shrink-0"
           >
-            <div className="glass-enhanced rounded-2xl p-4 sticky top-24" style={{ border: '1px solid rgba(139, 92, 246, 0.2)' }}>
+            <motion.div layoutRoot className="glass-enhanced rounded-2xl p-4 sticky top-24">
               <div className="space-y-2">
                 {tabs.map((tab) => {
                   const Icon = tab.icon;
@@ -320,24 +321,28 @@ const Portfolio = () => {
                     <button
                       key={tab.id}
                       onClick={() => handleTabChange(tab.id)}
-                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 ${
+                      aria-pressed={isActive}
+                      className={`relative isolate w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors duration-200 ${
                         isActive
-                          ? 'text-white shadow-lg border border-transparent'
-                          : 'text-gray-400 hover:text-white hover:bg-white/5 border border-transparent'
+                          ? 'text-heading'
+                          : 'text-body hover:text-heading hover:bg-white/5'
                       }`}
-                      style={isActive ? {
-                        background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(16, 185, 129, 0.15))',
-                        borderColor: 'rgba(139, 92, 246, 0.4)',
-                        boxShadow: '0 8px 20px rgba(139, 92, 246, 0.2)'
-                      } : {}}
                     >
+                      {isActive && (
+                        <motion.span
+                          aria-hidden="true"
+                          layoutId="portfolio-tab"
+                          transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }}
+                          className="pointer-events-none absolute inset-0 -z-10 rounded-xl border border-accent/40 bg-accent/15"
+                        />
+                      )}
                       <Icon className="w-5 h-5" />
                       <span className="font-medium">{tab.label}</span>
                     </button>
                   );
                 })}
               </div>
-            </div>
+            </motion.div>
           </motion.div>
 
           {/* Dropdown Navigation - Mobile */}
@@ -353,8 +358,7 @@ const Portfolio = () => {
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
               aria-expanded={isDropdownOpen}
               aria-haspopup="listbox"
-              className="w-full glass-enhanced rounded-xl px-6 py-4 flex items-center justify-between text-white hover:bg-white/5 transition-all"
-              style={{ border: '1px solid rgba(139, 92, 246, 0.2)' }}
+              className="w-full glass-enhanced border-accent/20 rounded-xl px-6 py-4 flex items-center justify-between text-heading hover:bg-white/5 transition-colors"
             >
               <div className="flex items-center gap-3">
                 {activeTabData && (
@@ -378,8 +382,7 @@ const Portfolio = () => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.2 }}
-                  className="absolute top-full left-0 right-0 mt-2 glass-enhanced rounded-xl p-2 z-50 shadow-xl"
-                  style={{ border: '1px solid rgba(139, 92, 246, 0.2)' }}
+                  className="absolute top-full left-0 right-0 mt-2 glass-enhanced border-accent/20 rounded-xl p-2 z-50 shadow-xl"
                 >
                   {tabs.map((tab) => {
                     const Icon = tab.icon;
@@ -390,12 +393,9 @@ const Portfolio = () => {
                         onClick={() => handleTabChange(tab.id)}
                         className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                           isActive
-                            ? 'text-white'
-                            : 'text-gray-400 hover:text-white hover:bg-white/5'
+                            ? 'text-heading bg-accent/15'
+                            : 'text-body hover:text-heading hover:bg-white/5'
                         }`}
-                        style={isActive ? {
-                          background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(16, 185, 129, 0.15))'
-                        } : {}}
                       >
                         <Icon className="w-5 h-5" />
                         <span className="font-medium">{tab.label}</span>
@@ -422,7 +422,7 @@ const Portfolio = () => {
                 >
                   {loading ? (
                     <div className="flex items-center justify-center py-20">
-                      <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-700 border-t-blue-500"></div>
+                      <div className="animate-spin rounded-full h-12 w-12 border-4 border-white/10 border-t-accent"></div>
                     </div>
                   ) : projects.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch">
@@ -431,8 +431,8 @@ const Portfolio = () => {
                       ))}
                     </div>
                   ) : (
-                    <div className="text-center py-20 glass-enhanced rounded-2xl" style={{ border: '1px solid rgba(139, 92, 246, 0.2)' }}>
-                      <p className="text-gray-400 text-lg">
+                    <div className="text-center py-20 glass-enhanced rounded-2xl">
+                      <p className="text-body text-lg">
                         Projects will appear here soon.
                       </p>
                     </div>
@@ -451,7 +451,7 @@ const Portfolio = () => {
                 >
                   {loading ? (
                     <div className="flex items-center justify-center py-20">
-                      <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-700 border-t-blue-500"></div>
+                      <div className="animate-spin rounded-full h-12 w-12 border-4 border-white/10 border-t-accent"></div>
                     </div>
                   ) : certificates.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -460,8 +460,8 @@ const Portfolio = () => {
                       ))}
                     </div>
                   ) : (
-                    <div className="text-center py-20 glass-enhanced rounded-2xl" style={{ border: '1px solid rgba(139, 92, 246, 0.2)' }}>
-                      <p className="text-gray-400 text-lg">
+                    <div className="text-center py-20 glass-enhanced rounded-2xl">
+                      <p className="text-body text-lg">
                         Certificates will appear here soon.
                       </p>
                     </div>
@@ -489,34 +489,47 @@ const Portfolio = () => {
           </div>
         </div>
       </div>
-      {previewSrc && createPortal(
-        <div
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90 px-4 pb-4 pt-20 sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Certificate preview"
-          onClick={() => setPreviewSrc('')}
-        >
-          <button
-            ref={closePreviewRef}
-            type="button"
-            onClick={() => setPreviewSrc('')}
-            className="absolute right-4 top-4 rounded-full bg-white/10 p-3 text-white"
-            aria-label="Close certificate preview"
-          >
-            <X className="h-6 w-6" />
-          </button>
-          <img
-            src={previewSrc}
-            alt="Certificate preview"
-            className="max-h-[calc(100vh-6.5rem)] max-w-full object-contain sm:max-h-[85vh]"
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
-            onClick={(event) => event.stopPropagation()}
-            onError={hideBrokenImage}
-          />
-        </div>,
+      {createPortal(
+        <AnimatePresence onExitComplete={() => previewTriggerRef.current?.focus({ preventScroll: true })}>
+          {previewSrc && (
+            <motion.div
+              key={previewSrc}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.2 }}
+              className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90 px-4 pb-4 pt-20 sm:p-4"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Certificate preview"
+              onClick={() => setPreviewSrc('')}
+            >
+              <button
+                ref={closePreviewRef}
+                type="button"
+                onClick={() => setPreviewSrc('')}
+                className="absolute right-4 top-4 z-10 rounded-full bg-white/10 p-3 text-heading hover:text-accent-hover"
+                aria-label="Close certificate preview"
+              >
+                <X className="h-6 w-6" />
+              </button>
+              <motion.img
+                initial={{ scale: reducedMotion ? 1 : 0.96 }}
+                animate={{ scale: 1 }}
+                exit={{ scale: reducedMotion ? 1 : 0.96, transition: { duration: reducedMotion ? 0 : 0.16 } }}
+                transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                src={previewSrc}
+                alt="Certificate preview"
+                className="max-h-[calc(100vh-6.5rem)] max-w-full object-contain sm:max-h-[85vh] ring-1 ring-prestige/30"
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                onClick={(event) => event.stopPropagation()}
+                onError={hideBrokenImage}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>,
         document.body,
       )}
     </section>

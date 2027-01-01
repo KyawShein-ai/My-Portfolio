@@ -3,11 +3,12 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Html, Stars } from '@react-three/drei';
 
 // Skill Icon Component
-function SkillIcon({ position, icon, color, label, orbitRadius, orbitSpeed, orbitAngle }) {
+function SkillIcon({ icon, label, orbitRadius, orbitSpeed, orbitAngle, reducedMotion }) {
   const iconRef = useRef();
   const orbitRef = useRef();
 
   useFrame((state) => {
+    if (reducedMotion) return;
     const time = state.clock.getElapsedTime();
     
     // Orbit around center
@@ -24,13 +25,13 @@ function SkillIcon({ position, icon, color, label, orbitRadius, orbitSpeed, orbi
   });
 
   return (
-    <group ref={orbitRef} position={position}>
+    <group ref={orbitRef} position={[Math.cos(orbitAngle) * orbitRadius, 0, Math.sin(orbitAngle) * orbitRadius]}>
       <group ref={iconRef}>
         {/* Icon Label - Clean without background */}
         <Html
           position={[0, 0, 0]}
           center
-          distanceFactor={6}
+          distanceFactor={7}
           style={{
             pointerEvents: 'none',
             userSelect: 'none',
@@ -40,14 +41,7 @@ function SkillIcon({ position, icon, color, label, orbitRadius, orbitSpeed, orbi
             <div className="text-5xl filter drop-shadow-lg">
               {icon}
             </div>
-            <div 
-              className="text-sm font-bold px-2 py-1 rounded"
-              style={{ 
-                color: color,
-                textShadow: `0 0 10px ${color}, 0 0 20px ${color}`,
-                backgroundColor: 'rgba(0,0,0,0.5)'
-              }}
-            >
+            <div className="text-sm font-medium text-heading bg-midnight-950/90 border border-white/10 px-2 py-1 rounded-md">
               {label}
             </div>
           </div>
@@ -62,20 +56,24 @@ function OrbitRing({ radius, color }) {
   return (
     <mesh rotation={[Math.PI / 2, 0, 0]}>
       <torusGeometry args={[radius, 0.02, 16, 100]} />
-      <meshBasicMaterial
+      <meshLambertMaterial
         color={color}
+        emissive={color}
+        emissiveIntensity={0.45}
         transparent
-        opacity={0.3}
+        opacity={0.21}
+        depthWrite={false}
       />
     </mesh>
   );
 }
 
 // Center Profile Component
-function CenterProfile({ imageUrl }) {
+function CenterProfile({ imageUrl, reducedMotion }) {
   const profileRef = useRef();
 
   useFrame((state) => {
+    if (reducedMotion) return;
     const time = state.clock.getElapsedTime();
     if (profileRef.current) {
       profileRef.current.rotation.y = Math.sin(time * 0.5) * 0.1;
@@ -88,19 +86,17 @@ function CenterProfile({ imageUrl }) {
       <Html
         position={[0, 0, 0]}
         center
-        distanceFactor={4}
+        distanceFactor={4.7}
         style={{
           pointerEvents: 'none',
           userSelect: 'none',
         }}
       >
         <div className="relative">
-          {/* Glowing border rings */}
-          <div className="absolute inset-0 rounded-full bg-gradient-to-r from-emerald-500 via-rose-500 to-gold-500 blur-2xl opacity-60 animate-pulse"></div>
-          <div className="absolute inset-0 rounded-full border-4 border-emerald-500 animate-spin" style={{ animationDuration: '3s' }}></div>
+          <div aria-hidden="true" className="portrait-glow absolute -inset-16 rounded-full" />
           
           {/* Profile Image - Much Larger */}
-          <div className="relative w-64 h-64 rounded-full overflow-hidden border-4 border-white/20 shadow-2xl">
+          <div className="relative w-64 h-64 rounded-full overflow-hidden border-2 border-accent-hover/40 shadow-2xl">
             <img
               src={imageUrl || '/profile.jpg'}
               alt="Kyaw Shein"
@@ -122,9 +118,9 @@ function CenterProfile({ imageUrl }) {
       <mesh>
         <sphereGeometry args={[2, 32, 32]} />
         <meshBasicMaterial
-          color="#10b981"
+          color="#2DD4BF"
           transparent
-          opacity={0.1}
+          opacity={0.045}
         />
       </mesh>
     </group>
@@ -132,57 +128,48 @@ function CenterProfile({ imageUrl }) {
 }
 
 // Main Orbiting Skills Scene
-export default function OrbitingSkills({ profileImage }) {
+export default function OrbitingSkills({ profileImage, reducedMotion }) {
   const skills = [
-    { icon: '🔷', label: 'HTML', color: '#ff6b6b', orbitRadius: 4, orbitSpeed: 0.5, orbitAngle: 0 },
-    { icon: '🎨', label: 'CSS', color: '#4ecdc4', orbitRadius: 4, orbitSpeed: 0.5, orbitAngle: Math.PI / 4 },
-    { icon: '☕', label: 'Java', color: '#ffe66d', orbitRadius: 4.5, orbitSpeed: 0.4, orbitAngle: Math.PI / 2 },
-    { icon: '⚡', label: 'JavaScript', color: '#ffd93d', orbitRadius: 4.5, orbitSpeed: 0.4, orbitAngle: (3 * Math.PI) / 4 },
-    { icon: '🐘', label: 'PHP', color: '#a78bfa', orbitRadius: 5, orbitSpeed: 0.3, orbitAngle: Math.PI },
-    { icon: '#️⃣', label: 'C#', color: '#c084fc', orbitRadius: 5, orbitSpeed: 0.3, orbitAngle: (5 * Math.PI) / 4 },
-    { icon: '🤖', label: 'Android', color: '#4ade80', orbitRadius: 5.5, orbitSpeed: 0.25, orbitAngle: (3 * Math.PI) / 2 },
-    { icon: '⚛️', label: 'React', color: '#38bdf8', orbitRadius: 5.5, orbitSpeed: 0.25, orbitAngle: (7 * Math.PI) / 4 },
+    { icon: '🔷', label: 'HTML', orbitRadius: 4, orbitSpeed: 0.5, orbitAngle: 0 },
+    { icon: '🎨', label: 'CSS', orbitRadius: 4, orbitSpeed: 0.5, orbitAngle: Math.PI / 4 },
+    { icon: '☕', label: 'Java', orbitRadius: 4.5, orbitSpeed: 0.4, orbitAngle: Math.PI / 2 },
+    { icon: '⚡', label: 'JavaScript', orbitRadius: 4.5, orbitSpeed: 0.4, orbitAngle: (3 * Math.PI) / 4 },
+    { icon: '🐘', label: 'PHP', orbitRadius: 5, orbitSpeed: 0.3, orbitAngle: Math.PI },
+    { icon: '#️⃣', label: 'C#', orbitRadius: 5, orbitSpeed: 0.3, orbitAngle: (5 * Math.PI) / 4 },
+    { icon: '🤖', label: 'Android', orbitRadius: 5.5, orbitSpeed: 0.25, orbitAngle: (3 * Math.PI) / 2 },
+    { icon: '⚛️', label: 'React', orbitRadius: 5.5, orbitSpeed: 0.25, orbitAngle: (7 * Math.PI) / 4 },
   ];
 
   return (
     <div style={{ width: '100%', height: '100%', position: 'absolute', top: 0, left: 0 }}>
       <Canvas
-        camera={{ position: [0, 0, 12], fov: 50 }}
+        camera={{ position: [0, 10, 10], fov: 50 }}
+        frameloop={reducedMotion ? 'demand' : 'always'}
         style={{ width: '100%', height: '100%' }}
         gl={{ antialias: true, alpha: true, pixelRatio: window.devicePixelRatio }}
         dpr={[1, 2]}
       >
         {/* Lighting */}
-        <ambientLight intensity={0.5} />
-        <directionalLight position={[5, 5, 5]} intensity={1} />
-        <pointLight position={[-5, -5, -5]} intensity={0.5} color="#10b981" />
-        <pointLight position={[5, 5, 5]} intensity={0.5} color="#f43f5e" />
+        <ambientLight intensity={0.35} />
+        <directionalLight position={[5, 5, 5]} intensity={0.9} color="#C4B5FD" />
+        <directionalLight position={[-5, 2, -5]} intensity={0.35} color="#2DD4BF" />
 
         {/* Center Profile */}
-        <CenterProfile imageUrl={profileImage} />
+        <CenterProfile imageUrl={profileImage} reducedMotion={reducedMotion} />
 
         {/* Orbit Rings */}
-        <OrbitRing radius={4} color="#10b981" />
-        <OrbitRing radius={4.5} color="#34d399" />
-        <OrbitRing radius={5} color="#f43f5e" />
-        <OrbitRing radius={5.5} color="#f59e0b" />
+        <OrbitRing radius={4} color="#8B7CFF" />
+        <OrbitRing radius={4.5} color="#2DD4BF" />
+        <OrbitRing radius={5} color="#E8C47A" />
+        <OrbitRing radius={5.5} color="#8B7CFF" />
 
         {/* Orbiting Skills */}
         {skills.map((skill) => (
-          <SkillIcon
-            key={skill.label}
-            position={[0, 0, 0]}
-            icon={skill.icon}
-            color={skill.color}
-            label={skill.label}
-            orbitRadius={skill.orbitRadius}
-            orbitSpeed={skill.orbitSpeed}
-            orbitAngle={skill.orbitAngle}
-          />
+          <SkillIcon key={skill.label} {...skill} reducedMotion={reducedMotion} />
         ))}
 
         {/* Stars Background */}
-        <Stars radius={30} depth={30} count={800} factor={2} saturation={0} fade speed={1} />
+        <Stars radius={30} depth={30} count={800} factor={2} saturation={0} fade speed={reducedMotion ? 0 : 1} />
 
         {/* Controls */}
         <OrbitControls

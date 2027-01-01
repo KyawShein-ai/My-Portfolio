@@ -14,10 +14,10 @@ const StatCard = memo(({ icon: Icon, value, label, delay }) => (
     className="glass-enhanced rounded-2xl p-6 group card-hover"
   >
     <div className="flex items-center justify-between mb-4">
-      <Icon className="w-12 h-12 group-hover:scale-110 transition-transform" style={{ color: '#8B5CF6' }} />
-      <span className="text-4xl font-bold gradient-text">{value}</span>
+      <Icon className="w-12 h-12 text-accent motion-safe:group-hover:scale-110 transition-transform" />
+      <span className="text-4xl font-bold text-prestige tabular-nums tracking-[-0.04em]">{value}</span>
     </div>
-    <p className="text-gray-400 text-sm uppercase tracking-wide">{label}</p>
+    <p className="eyebrow text-body">{label}</p>
   </motion.div>
 ));
 
@@ -81,7 +81,7 @@ const About = () => {
           <h2 className="text-4xl md:text-5xl font-bold mb-4 gradient-text">
             About Me
           </h2>
-          <p className="mx-auto max-w-2xl text-lg leading-relaxed text-gray-300">
+          <p className="mx-auto max-w-2xl text-lg leading-relaxed text-body">
             Computer Science Student, Aspiring IT Professional, Technology Enthusiast, Problem Solver, Team Player
           </p>
         </motion.div>
@@ -104,20 +104,20 @@ const About = () => {
             whileInView={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="space-y-6"
+            className="space-y-6 text-body"
           >
-            <h3 className="text-3xl font-bold text-white">
+            <h3 className="text-3xl font-bold text-heading">
               Hello, I&apos;m <span className="gradient-text">Kyaw Shein</span>
             </h3>
-            <p className="leading-relaxed text-gray-300">
+            <p className="leading-relaxed">
             I&apos;m a final-year Computer Science student at the University of Computer Studies (Monywa), with a strong academic foundation in Computer Science and hands-on experience in software development.
             Throughout my university journey, I have worked on various academic projects and participated in hackathons, taking on both team leadership and collaborative roles.
             </p>
-            <p className="leading-relaxed text-gray-300">
+            <p className="leading-relaxed">
             My technical background includes programming and application development using technologies such as HTML, CSS, JavaScript, Java, PHP, C#, Kotlin, and Flutter.
             These experiences have helped me develop problem-solving, teamwork, and technical skills.
             </p>
-            <p className="leading-relaxed text-gray-300">
+            <p className="leading-relaxed">
             Beyond software development, I am increasingly interested in Cloud Engineering and DevOps, particularly cloud infrastructure, system administration, networking, and automation.
             I am eager to expand my technical capabilities, learn industry-relevant technologies, and gain practical experience in a professional IT environment through an internship opportunity.
             </p>
@@ -125,23 +125,14 @@ const About = () => {
               <a
                 href="https://drive.usercontent.google.com/download?id=1EmKEp7wYKeqm1lpXw4rogTmxFqZEFrxc&export=download"
                 download="Kyaw-Shein-CV.pdf"
-                className="w-full sm:w-auto px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2"
-                style={{
-                  background: 'linear-gradient(135deg, #8B5CF6, #10B981)',
-                  boxShadow: '0 4px 20px rgba(139, 92, 246, 0.3)'
-                }}
-                onMouseEnter={(e) => e.currentTarget.style.boxShadow = '0 8px 30px rgba(139, 92, 246, 0.5)'}
-                onMouseLeave={(e) => e.currentTarget.style.boxShadow = '0 4px 20px rgba(139, 92, 246, 0.3)'}
+                className="action-primary w-full sm:w-auto px-6 py-3 rounded-lg font-semibold transition duration-300 motion-safe:hover:scale-105 flex items-center justify-center gap-2"
               >
                 <FileText className="w-5 h-5" />
                 Download CV
               </a>
               <a
                 href="#portfolio"
-                className="w-full sm:w-auto px-6 py-3 glass-enhanced rounded-lg font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center"
-                style={{ border: '1px solid rgba(139, 92, 246, 0.3)' }}
-                onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(139, 92, 246, 0.1)'}
-                onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)'}
+                className="w-full sm:w-auto px-6 py-3 glass-enhanced border-accent/30 text-heading hover:bg-accent/10 hover:border-accent-hover rounded-lg font-medium transition duration-300 motion-safe:hover:scale-105 flex items-center justify-center"
               >
                 View Projects
               </a>

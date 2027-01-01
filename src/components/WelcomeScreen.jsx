@@ -47,22 +47,22 @@ const WelcomeScreen = ({ onLoadingComplete }) => {
         }}
         className="relative z-10 flex h-full w-full flex-col items-center justify-center px-6 text-center"
       >
-        <h1 className="mb-4 max-w-[92vw] text-4xl font-bold leading-tight text-balance sm:text-5xl md:text-7xl bg-gradient-to-r from-emerald-400 to-rose-500 bg-clip-text text-transparent">
+        <h1 className="mb-4 max-w-[92vw] text-4xl font-bold leading-tight tracking-[-0.04em] text-balance sm:text-5xl md:text-7xl bg-gradient-to-r from-heading to-accent bg-clip-text text-transparent">
           Welcome To My Portfolio
         </h1>
-        <p className="mb-8 text-lg leading-relaxed text-cosmic-300">Loading portfolio...</p>
+        <p className="mb-8 text-lg leading-relaxed text-body">Loading portfolio...</p>
         
         {/* Progress Bar */}
         <div className="w-64 h-2 bg-midnight-800 rounded-full overflow-hidden mx-auto">
           <motion.div
-            className="h-full bg-gradient-to-r from-emerald-500 to-rose-500"
+            className="h-full bg-gradient-to-r from-accent to-status"
             initial={{ width: 0 }}
             animate={{ width: `${progress}%` }}
             transition={{ duration: 0.1 }}
           />
         </div>
         
-        <p className="text-cosmic-400 text-sm mt-4">{Math.round(progress)}%</p>
+        <p className="text-muted text-sm tabular-nums mt-4">{Math.round(progress)}%</p>
       </motion.div>
     </motion.div>
   );

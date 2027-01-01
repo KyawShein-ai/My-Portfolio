@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef, memo, lazy, Suspense } from 'react';
 import { Github, Linkedin, Mail, ArrowRight, Code2 } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 const OrbitingSkills = lazy(() => import('../components/OrbitingSkills'));
 
@@ -13,14 +13,14 @@ const SocialLink = memo(({ icon: Icon, href, label }) => (
     aria-label={label}
     className="group relative p-3 glass rounded-xl hover:bg-white/10 transition-all duration-300"
   >
-    <Icon className="w-5 h-5 text-gray-400 group-hover:text-white transition-colors" />
+    <Icon className="w-5 h-5 text-body group-hover:text-accent-hover transition-colors" />
     </a>
 ));
 
 SocialLink.displayName = 'SocialLink';
 
 const TechBadge = memo(({ tech }) => (
-  <span className="px-4 py-2 glass rounded-full text-sm text-gray-300 hover:bg-white/10 transition-all">
+  <span className="px-4 py-2 glass rounded-full text-sm text-body hover:bg-white/10 transition-colors">
     {tech}
   </span>
 ));
@@ -30,6 +30,7 @@ TechBadge.displayName = 'TechBadge';
 const TYPING_WORDS = ['Software Development','Computer Science', 'IT Infrastructure', 'Problem Solver','Team Player'];
 
 const Home = () => {
+  const reducedMotion = useReducedMotion();
   const [text, setText] = useState('');
   const [isTyping, setIsTyping] = useState(true);
   const [wordIndex, setWordIndex] = useState(0);
@@ -69,9 +70,10 @@ const Home = () => {
   }, [charIndex, isTyping, wordIndex]);
 
   useEffect(() => {
+    if (reducedMotion) return undefined;
     const timeout = setTimeout(handleTyping, isTyping ? 100 : 50);
     return () => clearTimeout(timeout);
-  }, [handleTyping, isTyping]);
+  }, [handleTyping, isTyping, reducedMotion]);
 
   useEffect(() => {
     return () => {
@@ -89,10 +91,8 @@ const Home = () => {
     >
       {/* Floating orbs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-        <div className="absolute top-1/4 -left-48 w-96 h-96 rounded-full blur-3xl opacity-80"
-             style={{ background: 'radial-gradient(circle, rgba(139, 92, 246, 0.2), transparent)' }}></div>
-        <div className="absolute bottom-1/4 -right-48 w-96 h-96 rounded-full blur-3xl opacity-80"
-             style={{ background: 'radial-gradient(circle, rgba(16, 185, 129, 0.15), transparent)' }}></div>
+          <div className="absolute top-1/4 -left-48 w-96 h-96 rounded-full blur-3xl bg-accent/[0.06]" />
+          <div className="absolute bottom-1/4 -right-48 w-96 h-96 rounded-full blur-3xl bg-status/[0.035]" />
       </div>
 
       <div className="max-w-7xl mx-auto w-full relative z-10">
@@ -105,8 +105,7 @@ const Home = () => {
               transition={{ duration: 0.6 }}
               className="order-1 inline-block"
             >
-              <span className="px-4 py-2 glass-enhanced rounded-full text-sm font-medium inline-flex items-center gap-2"
-                    style={{ color: '#A78BFA' }}>
+              <span className="eyebrow px-4 py-2 glass-enhanced rounded-full text-accent-hover inline-flex items-center gap-2">
                 <Code2 className="w-4 h-4" />
                 Innovation for future!
               </span>
@@ -126,13 +125,12 @@ const Home = () => {
                 loading="eager"
                 fetchpriority="high"
                 decoding="async"
-                className="h-20 w-20 rounded-full object-cover lg:hidden"
-                style={{ border: '2px solid rgba(139, 92, 246, 0.45)' }}
+                className="h-20 w-20 rounded-full object-cover border-2 border-accent/45 lg:hidden"
               />
-              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight">
-                <span className="gradient-text">Kyaw Shein</span>
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight tracking-[-0.04em] text-heading">
+                Kyaw Shein
               </h1>
-              <p className="text-base font-medium text-gray-300 md:text-lg">
+              <p className="text-base font-medium text-body md:text-lg">
                 Final-year Computer Science student · Seeking an IT Internship
               </p>
             </motion.div>
@@ -143,17 +141,17 @@ const Home = () => {
               transition={{ duration: 0.6, delay: 0.4 }}
               className="order-3 h-8 flex items-center justify-center lg:justify-start"
             >
-              <span className="text-xl md:text-2xl text-gray-300 font-light">
-                {text}
+              <span className="text-xl md:text-2xl text-accent-hover font-medium">
+                {reducedMotion ? TYPING_WORDS[0] : text}
               </span>
-              <span className="w-0.5 h-6 ml-1 animate-blink" style={{ backgroundColor: '#8B5CF6' }}></span>
+              {!reducedMotion && <span className="w-0.5 h-6 ml-1 animate-blink bg-accent" />}
             </motion.div>
 
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.6 }}
-              className="order-4 mx-auto max-w-xl text-base leading-relaxed text-gray-300 md:text-lg lg:mx-0"
+              className="order-4 mx-auto max-w-xl text-base leading-relaxed text-body md:text-lg lg:mx-0"
             >
               I am a final-year Computer Science student with experience in academic projects, software development, and hackathons as both a team leader and team member.
               I have a technical foundation in various programming languages and application development technologies, with a strong interest in Cloud Engineering and DevOps.
@@ -180,23 +178,14 @@ const Home = () => {
             >
               <a
                 href="#portfolio"
-                className="group relative px-8 py-3 rounded-lg font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2 w-full sm:w-auto"
-                style={{
-                  background: 'linear-gradient(135deg, #8B5CF6, #10B981)',
-                  boxShadow: '0 4px 20px rgba(139, 92, 246, 0.3)'
-                }}
-                onMouseEnter={(e) => e.currentTarget.style.boxShadow = '0 8px 30px rgba(139, 92, 246, 0.5), 0 4px 15px rgba(16, 185, 129, 0.3)'}
-                onMouseLeave={(e) => e.currentTarget.style.boxShadow = '0 4px 20px rgba(139, 92, 246, 0.3)'}
+                className="action-primary group relative px-8 py-3 rounded-lg font-semibold transition duration-300 motion-safe:hover:scale-105 flex items-center justify-center gap-2 w-full sm:w-auto"
               >
                 View Projects
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-4 h-4 motion-safe:group-hover:translate-x-1 transition-transform" />
               </a>
               <a
                 href="#contact"
-                className="px-8 py-3 glass-enhanced rounded-lg font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center w-full sm:w-auto"
-                style={{ border: '1px solid rgba(139, 92, 246, 0.3)' }}
-                onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(139, 92, 246, 0.1)'}
-                onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)'}
+                className="px-8 py-3 glass-enhanced border-accent/30 text-heading hover:bg-accent/10 hover:border-accent-hover rounded-lg font-medium transition duration-300 motion-safe:hover:scale-105 flex items-center justify-center w-full sm:w-auto"
               >
                 Contact Me
               </a>
@@ -224,26 +213,26 @@ const Home = () => {
             {/* Circular Container */}
             <div className="relative aspect-square w-full max-w-[700px] rounded-full overflow-hidden"
                  style={{
-                   background: 'radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, rgba(16, 185, 129, 0.05) 50%, transparent 100%)',
-                   border: '2px solid rgba(139, 92, 246, 0.2)',
-                   boxShadow: '0 0 60px rgba(139, 92, 246, 0.3), inset 0 0 60px rgba(16, 185, 129, 0.1)'
+                   background: 'radial-gradient(circle, rgba(139, 124, 255, 0.09), transparent 72%)',
+                   border: '1px solid rgba(139, 124, 255, 0.18)',
+                   boxShadow: '0 0 56px rgba(139, 124, 255, 0.09), inset 0 0 48px rgba(45, 212, 191, 0.04)'
                  }}>
               {showScene ? (
                 <Suspense
                   fallback={
                     <div
                       className="h-full w-full animate-pulse rounded-full"
-                      style={{ background: 'radial-gradient(circle, rgba(139, 92, 246, 0.18), transparent 70%)' }}
+                      style={{ background: 'radial-gradient(circle, rgba(139, 124, 255, 0.12), transparent 70%)' }}
                       aria-hidden="true"
                     />
                   }
                 >
-                  <OrbitingSkills profileImage="/profile.jpg" />
+                  <OrbitingSkills profileImage="/profile.jpg" reducedMotion={reducedMotion} />
                 </Suspense>
               ) : (
                 <div
                   className="h-full w-full rounded-full"
-                  style={{ background: 'radial-gradient(circle, rgba(139, 92, 246, 0.18), transparent 70%)' }}
+                  style={{ background: 'radial-gradient(circle, rgba(139, 124, 255, 0.12), transparent 70%)' }}
                   aria-hidden="true"
                 />
               )}

@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, MotionConfig, useReducedMotion } from 'framer-motion';
 import Navbar from './components/Navbar';
 import LoadingScreen from './components/LoadingScreen';
 import WelcomeScreen from './components/WelcomeScreen';
@@ -17,7 +17,7 @@ const NAV_OFFSET = 84;
 
 const Footer = () => (
   <footer className="relative z-10 border-t border-white/10 py-6 text-center">
-    <p className="text-sm text-gray-400">
+    <p className="text-sm text-muted">
       © {new Date().getFullYear()} Kyaw Shein. All rights reserved.
     </p>
   </footer>
@@ -25,6 +25,7 @@ const Footer = () => (
 
 const LandingPage = ({ showWelcome, setShowWelcome }) => {
   const location = useLocation();
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const hash = location.hash;
@@ -47,12 +48,12 @@ const LandingPage = ({ showWelcome, setShowWelcome }) => {
         return;
       }
       const top = section.getBoundingClientRect().top + window.scrollY - NAV_OFFSET;
-      window.scrollTo({ top, behavior: 'smooth' });
+      window.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' });
     };
 
     frame = window.requestAnimationFrame(scrollToHash);
     return () => window.cancelAnimationFrame(frame);
-  }, [location.hash, location.pathname]);
+  }, [location.hash, location.pathname, reducedMotion]);
 
   return (
     <div className="min-h-screen relative">
@@ -64,7 +65,7 @@ const LandingPage = ({ showWelcome, setShowWelcome }) => {
       <Contact />
       <Footer />
       <AnimatePresence>
-        {showWelcome && (
+        {showWelcome && !reducedMotion && (
           <WelcomeScreen onLoadingComplete={() => setShowWelcome(false)} />
         )}
       </AnimatePresence>
@@ -76,6 +77,7 @@ function App() {
   const [showWelcome, setShowWelcome] = useState(true);
 
   return (
+    <MotionConfig reducedMotion="user">
     <ErrorBoundary>
     <BrowserRouter
       future={{
@@ -111,6 +113,7 @@ function App() {
       </Routes>
     </BrowserRouter>
     </ErrorBoundary>
+    </MotionConfig>
   );
 }
 

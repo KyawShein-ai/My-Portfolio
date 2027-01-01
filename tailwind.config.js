@@ -7,6 +7,13 @@ export default {
   theme: {
     extend: {
       colors: {
+        accent: { DEFAULT: '#8B7CFF', hover: '#A99BFF' },
+        status: '#2DD4BF',
+        prestige: '#E8C47A',
+        heading: '#F4F1FA',
+        body: '#C9C3D6',
+        muted: '#8E879C',
+        danger: '#F07178',
         // Legacy palettes (retained for compatibility)
         primary: {
           50: '#f0f9ff',

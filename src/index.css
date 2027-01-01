@@ -16,8 +16,8 @@
   }
   
   body {
-    background: linear-gradient(135deg, #0F0A1E 0%, #1A1232 50%, #241A3F 100%);
-    @apply text-slate-50 antialiased;
+    background: linear-gradient(135deg, #0F0A1E, #120E22 50%, #1A1430);
+    @apply text-body antialiased;
     font-family: system-ui, 'Segoe UI', 'Noto Sans Myanmar', 'Pyidaungsu', 'Myanmar Text', sans-serif;
     line-height: 1.65;
     overflow-x: clip;
@@ -29,19 +29,19 @@
   h1,
   h2,
   h3 {
+    @apply text-heading;
     line-height: 1.2;
     text-wrap: balance;
+  }
+
+  h2 {
+    letter-spacing: -0.03em;
   }
 
   p {
     line-height: 1.7;
   }
 
-  /* Dates and hints were gray-500, which sits below readable contrast on this background. */
-  .text-gray-500 {
-    color: #94a3b8;
-  }
-  
   /* Custom scrollbar */
   ::-webkit-scrollbar {
     @apply w-2;
@@ -52,38 +52,73 @@
   }
   
   ::-webkit-scrollbar-thumb {
-    background: linear-gradient(to bottom, #8B5CF6, #10B981);
+    @apply bg-accent;
     @apply rounded-full;
   }
   
   ::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(to bottom, #A78BFA, #34D399);
+    @apply bg-accent-hover;
+  }
+}
+
+@layer components {
+  .action-primary {
+    @apply bg-accent text-midnight-950 hover:bg-accent-hover;
+    box-shadow: 0 6px 20px rgba(139, 124, 255, 0.14);
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.14em];
+  }
+
+  .glass {
+    @apply bg-white/[0.035] border border-white/10;
+  }
+
+  .glass-enhanced {
+    background: rgba(18, 14, 34, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.04), 0 8px 24px rgba(8, 6, 16, 0.16);
+  }
+
+  .glass,
+  .glass-enhanced {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  @media (max-width: 767px) {
+    .glass,
+    .glass-enhanced {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background-color: rgba(22, 16, 42, 0.96);
+    }
   }
 }
 
 @layer utilities {
-  /* Gradient text */
   .gradient-text {
-    background: linear-gradient(135deg, #A78BFA 0%, #10B981 50%, #F97316 100%);
+    background-image: linear-gradient(120deg, #EDE9FE, #C4B5FD);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    background-size: 200% 200%;
-    animation: gradientShift 8s ease infinite;
   }
-  
-  @keyframes gradientShift {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
+}
+
+.portrait-glow {
+  background: radial-gradient(circle, #8B7CFF 35%, transparent 70%);
+  opacity: 0.24;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-glow {
+    animation: portrait-breathe 10s ease-in-out infinite alternate;
   }
-  
-  /* Glass morphism effect. Blur stays modest so scrolling cards do not restyle the page every frame. */
-  .glass {
-    @apply bg-white/5 border border-white/10;
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-  }
-  
+}
+
+@keyframes portrait-breathe {
+  to { opacity: 0.42; }
 }
 
 /* Keep images inside their frames. Height stays with each component so aspect boxes do not collapse. */
@@ -117,7 +152,7 @@ summary:focus-visible,
 .comments-scroll {
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: rgba(139, 92, 246, 0.7) rgba(26, 18, 50, 0.8);
+  scrollbar-color: rgba(139, 124, 255, 0.7) rgba(26, 18, 50, 0.8);
   -webkit-overflow-scrolling: touch;
 }
 
@@ -131,12 +166,12 @@ summary:focus-visible,
 }
 
 .comments-scroll::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #8B5CF6, #10B981);
+  @apply bg-accent;
   border-radius: 9999px;
 }
 
 .comments-scroll::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(to bottom, #A78BFA, #34D399);
+  @apply bg-accent-hover;
 }
 
 /* Reduce motion for accessibility */
@@ -147,6 +182,13 @@ summary:focus-visible,
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
@@ -164,12 +206,9 @@ summary:focus-visible,
   position: absolute;
   inset: 0;
   background: 
-    radial-gradient(circle at 20% 30%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.12) 0%, transparent 50%),
-    radial-gradient(circle at 40% 70%, rgba(249, 115, 22, 0.10) 0%, transparent 50%),
-    radial-gradient(circle at 70% 80%, rgba(167, 139, 250, 0.08) 0%, transparent 50%);
-  opacity: 0.65;
-  filter: blur(40px);
+    radial-gradient(ellipse at 18% 22%, rgba(139, 124, 255, 0.085), transparent 55%),
+    radial-gradient(ellipse at 82% 18%, rgba(45, 212, 191, 0.05), transparent 48%),
+    radial-gradient(ellipse at 68% 84%, rgba(139, 124, 255, 0.04), transparent 52%);
 }
 
 /* Subtle stars overlay */
@@ -187,7 +226,7 @@ summary:focus-visible,
     radial-gradient(1px 1px at 75% 88%, white, transparent);
   background-size: 200% 200%, 200% 200%, 200% 200%, 200% 200%, 200% 200%, 200% 200%, 200% 200%;
   background-position: 50% 50%;
-  opacity: 0.4;
+  opacity: 0.18;
 }
 
 /* Lift cards on fine pointers only. Touch scrolling must not run this transform. */
@@ -201,7 +240,7 @@ summary:focus-visible,
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.3), rgba(16, 185, 129, 0.2));
+  background: linear-gradient(135deg, rgba(169, 155, 255, 0.32), rgba(139, 124, 255, 0.08));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -211,16 +250,14 @@ summary:focus-visible,
   z-index: 0;
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .card-hover {
     transition: transform 500ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 500ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   .card-hover:hover {
     transform: translateY(-8px) scale(1.02);
-    box-shadow:
-      0 16px 28px -12px rgba(139, 92, 246, 0.28),
-      0 8px 16px -8px rgba(16, 185, 129, 0.18);
+    box-shadow: 0 14px 32px -12px rgba(139, 124, 255, 0.2);
   }
 
   .card-hover:hover::before {
@@ -240,28 +277,8 @@ summary:focus-visible,
   transform: scale(1);
 }
 
-/* Glass morphism enhancement */
-.glass-enhanced {
-  background: rgba(255, 255, 255, 0.03);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  backdrop-filter: blur(12px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 8px 24px 0 rgba(31, 38, 135, 0.12);
-}
-
 @media (max-width: 767px) {
   html {
     scroll-behavior: auto;
-  }
-
-  .gradient-text {
-    animation: none;
-  }
-
-  .glass,
-  .glass-enhanced {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background-color: rgba(22, 16, 42, 0.9);
   }
 }
