@@ -63,12 +63,12 @@ const About = () => {
             whileInView={{ opacity: 1 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="relative flex min-h-[34rem] items-center justify-center sm:min-h-[38rem]"
+            className="relative flex min-h-[30rem] items-center justify-center sm:min-h-[36rem]"
           >
             <Suspense
               fallback={
                 <div
-                  className="h-[min(76vh,540px)] w-full max-w-[540px] animate-pulse rounded-[2rem] sm:h-[min(74vh,600px)] lg:h-[660px] lg:max-w-[620px]"
+                  className="h-[min(68vh,500px)] w-[min(100%,360px)] animate-pulse rounded-[2rem] sm:h-[min(70vh,560px)] sm:w-full sm:max-w-[500px] lg:h-[660px] lg:max-w-[620px]"
                   style={{ background: 'radial-gradient(circle, rgba(139, 92, 246, 0.18), transparent 70%)' }}
                   aria-hidden="true"
                 />

@@ -5,7 +5,8 @@ import * as THREE from 'three';
 
 const GOLD_LIGHT = '#FCD34D';
 const GOLD_DEEP = '#F59E0B';
-const PURPLE = '#A855F7';
+const GOLD_HIGHLIGHT = '#FEF3C7';
+const PURPLE = '#C084FC';
 const CYAN = '#22D3EE';
 const PHOTO_HEIGHT = 2.34;
 
@@ -122,18 +123,25 @@ const createRibbonTexture = () => {
   const ctx = canvas.getContext('2d');
 
   const fill = ctx.createLinearGradient(0, 0, canvas.width, 0);
-  fill.addColorStop(0, 'rgba(109, 40, 217, 0.96)');
-  fill.addColorStop(0.48, 'rgba(30, 27, 75, 0.94)');
-  fill.addColorStop(1, 'rgba(8, 80, 120, 0.96)');
+  fill.addColorStop(0, 'rgba(147, 51, 234, 0.97)');
+  fill.addColorStop(0.48, 'rgba(49, 46, 129, 0.95)');
+  fill.addColorStop(1, 'rgba(8, 145, 178, 0.97)');
   ctx.fillStyle = fill;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+  const sheen = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  sheen.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+  sheen.addColorStop(0.45, 'rgba(255, 255, 255, 0.03)');
+  sheen.addColorStop(1, 'rgba(34, 211, 238, 0.12)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
   const edge = ctx.createLinearGradient(0, 0, canvas.width, 0);
-  edge.addColorStop(0, '#E9D5FF');
+  edge.addColorStop(0, '#F5D0FE');
   edge.addColorStop(0.5, '#A5F3FC');
   edge.addColorStop(1, '#67E8F9');
   ctx.strokeStyle = edge;
-  ctx.lineWidth = 28;
+  ctx.lineWidth = 30;
   ctx.strokeRect(16, 16, canvas.width - 32, canvas.height - 32);
 
   ctx.textAlign = 'center';
@@ -191,8 +199,8 @@ const createFrameGradient = () => {
   canvas.height = 8;
   const ctx = canvas.getContext('2d');
   const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
-  gradient.addColorStop(0, '#C084FC');
-  gradient.addColorStop(0.5, '#67E8F9');
+  gradient.addColorStop(0, '#E879F9');
+  gradient.addColorStop(0.5, '#A5F3FC');
   gradient.addColorStop(1, '#22D3EE');
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -224,16 +232,16 @@ const createParticleGeometry = (count) => {
   return geometry;
 };
 
-function AdaptiveCamera({ compact }) {
+function AdaptiveCamera({ compact, mobile }) {
   const { camera, size } = useThree();
 
   useEffect(() => {
     const aspect = size.width / Math.max(size.height, 1);
-    camera.fov = compact ? 40 : 38;
-    camera.position.set(0, compact ? 0.06 : 0.12, compact ? 7.7 : 8.55);
+    camera.fov = mobile ? 40 : compact ? 39 : 38;
+    camera.position.set(0, mobile ? 0.04 : compact ? 0.08 : 0.12, mobile ? 9.05 : compact ? 8.35 : 8.55);
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
-  }, [camera, compact, size.height, size.width]);
+  }, [camera, compact, mobile, size.height, size.width]);
 
   return null;
 }
@@ -248,29 +256,73 @@ function GoldenCable({ motionOn, interaction }) {
     const sway = motionOn ? Math.sin(t * 0.62) * 0.012 : 0;
     group.current.rotation.z = sway + interaction.current.portrait.y * 0.03;
     if (pulse.current) {
-      pulse.current.material.emissiveIntensity = motionOn ? 0.62 + Math.sin(t * 2.1) * 0.22 : 0.62;
+      pulse.current.material.opacity = motionOn ? 0.82 + Math.sin(t * 2.1) * 0.16 : 0.9;
     }
   });
 
   return (
     <group ref={group} position={[0, 1.48, 0.04]}>
       <mesh position={[0, 0.92, 0]}>
-        <cylinderGeometry args={[0.026, 0.026, 1.7, 16]} />
-        <meshStandardMaterial color={GOLD_DEEP} metalness={0.94} roughness={0.18} emissive={GOLD_DEEP} emissiveIntensity={0.34} />
+        <cylinderGeometry args={[0.058, 0.058, 1.7, 16]} />
+        <meshBasicMaterial color={GOLD_LIGHT} transparent opacity={0.14} depthWrite={false} blending={THREE.AdditiveBlending} />
       </mesh>
-      <mesh ref={pulse} position={[0.016, 0.92, 0.016]}>
-        <cylinderGeometry args={[0.008, 0.008, 1.7, 8]} />
-        <meshStandardMaterial color={GOLD_LIGHT} emissive={GOLD_LIGHT} emissiveIntensity={0.88} metalness={0.5} roughness={0.14} />
+      <mesh position={[0, 0.92, 0]}>
+        <cylinderGeometry args={[0.028, 0.03, 1.7, 20]} />
+        <meshPhysicalMaterial
+          color={GOLD_DEEP}
+          metalness={0.58}
+          roughness={0.2}
+          emissive={GOLD_DEEP}
+          emissiveIntensity={0.62}
+          clearcoat={0.85}
+          clearcoatRoughness={0.16}
+        />
       </mesh>
-      <mesh position={[0, 0.12, 0]}>
-        <cylinderGeometry args={[0.058, 0.04, 0.09, 16]} />
-        <meshStandardMaterial color={GOLD_LIGHT} metalness={0.96} roughness={0.14} emissive={GOLD_DEEP} emissiveIntensity={0.4} />
+      <mesh position={[0.006, 0.92, 0.008]}>
+        <cylinderGeometry args={[0.015, 0.016, 1.7, 16]} />
+        <meshPhysicalMaterial
+          color={GOLD_LIGHT}
+          metalness={0.42}
+          roughness={0.14}
+          emissive={GOLD_LIGHT}
+          emissiveIntensity={0.78}
+          clearcoat={1}
+          clearcoatRoughness={0.1}
+        />
       </mesh>
-      <mesh position={[0, 0.03, 0]} rotation={[Math.PI, 0, Math.PI / 4]}>
-        <coneGeometry args={[0.062, 0.11, 4]} />
-        <meshStandardMaterial color={GOLD_LIGHT} metalness={0.95} roughness={0.16} emissive={GOLD_DEEP} emissiveIntensity={0.46} />
+      <mesh ref={pulse} position={[0.013, 0.92, 0.016]}>
+        <cylinderGeometry args={[0.0048, 0.0048, 1.7, 8]} />
+        <meshBasicMaterial color={GOLD_HIGHLIGHT} transparent opacity={0.92} toneMapped={false} />
       </mesh>
-      <pointLight position={[0, 0.18, 0.22]} color={GOLD_LIGHT} intensity={0.48} distance={2.2} />
+      <mesh position={[0, 0.13, 0]}>
+        <cylinderGeometry args={[0.056, 0.038, 0.09, 18]} />
+        <meshPhysicalMaterial
+          color={GOLD_LIGHT}
+          metalness={0.55}
+          roughness={0.16}
+          emissive={GOLD_DEEP}
+          emissiveIntensity={0.58}
+          clearcoat={0.9}
+          clearcoatRoughness={0.12}
+        />
+      </mesh>
+      <mesh position={[0, 0.038, 0]} rotation={[Math.PI, 0, Math.PI / 4]}>
+        <coneGeometry args={[0.06, 0.11, 4]} />
+        <meshPhysicalMaterial
+          color={GOLD_LIGHT}
+          metalness={0.5}
+          roughness={0.14}
+          emissive={GOLD_DEEP}
+          emissiveIntensity={0.64}
+          clearcoat={0.95}
+          clearcoatRoughness={0.1}
+        />
+      </mesh>
+      <mesh position={[0, 0.038, 0.014]} rotation={[Math.PI, 0, Math.PI / 4]}>
+        <coneGeometry args={[0.032, 0.074, 4]} />
+        <meshBasicMaterial color={GOLD_HIGHLIGHT} toneMapped={false} />
+      </mesh>
+      <pointLight position={[0, 0.18, 0.22]} color={GOLD_LIGHT} intensity={0.78} distance={2.6} />
     </group>
   );
 }
@@ -358,19 +410,19 @@ function PortraitAssembly({ motionOn, interaction, compact }) {
 
       <mesh position={[-frameW / 2 + 0.01, 0, 0.07]}>
         <boxGeometry args={[0.038, frameH - 0.08, 0.034]} />
-        <meshStandardMaterial color={PURPLE} emissive={PURPLE} emissiveIntensity={1.45} toneMapped={false} />
+        <meshStandardMaterial color={PURPLE} emissive={PURPLE} emissiveIntensity={2.05} toneMapped={false} />
       </mesh>
       <mesh position={[frameW / 2 - 0.01, 0, 0.07]}>
         <boxGeometry args={[0.038, frameH - 0.08, 0.034]} />
-        <meshStandardMaterial color={CYAN} emissive={CYAN} emissiveIntensity={1.45} toneMapped={false} />
+        <meshStandardMaterial color={CYAN} emissive={CYAN} emissiveIntensity={2.1} toneMapped={false} />
       </mesh>
       <mesh position={[0, frameH / 2 - 0.01, 0.07]}>
         <boxGeometry args={[frameW - 0.08, 0.038, 0.034]} />
-        <meshStandardMaterial color="#67E8F9" emissive="#818CF8" emissiveIntensity={1.15} toneMapped={false} />
+        <meshStandardMaterial color="#67E8F9" emissive="#C084FC" emissiveIntensity={1.55} toneMapped={false} />
       </mesh>
       <mesh position={[0, -frameH / 2 + 0.01, 0.07]}>
         <boxGeometry args={[frameW - 0.08, 0.038, 0.034]} />
-        <meshStandardMaterial color="#818CF8" emissive={CYAN} emissiveIntensity={1.15} toneMapped={false} />
+        <meshStandardMaterial color="#A78BFA" emissive={CYAN} emissiveIntensity={1.55} toneMapped={false} />
       </mesh>
       {[
         [-frameW / 2 + 0.08, frameH / 2 - 0.08],
@@ -380,17 +432,21 @@ function PortraitAssembly({ motionOn, interaction, compact }) {
       ].map(([x, y]) => (
         <mesh key={`${x}-${y}`} position={[x, y, 0.07]}>
           <sphereGeometry args={[0.028, 12, 12]} />
-          <meshStandardMaterial color={x < 0 ? PURPLE : CYAN} emissive={x < 0 ? PURPLE : CYAN} emissiveIntensity={1.2} toneMapped={false} />
+          <meshStandardMaterial color={x < 0 ? PURPLE : CYAN} emissive={x < 0 ? PURPLE : CYAN} emissiveIntensity={1.9} toneMapped={false} />
         </mesh>
       ))}
 
       <mesh geometry={frameTube} position={[0, 0, 0.078]}>
-        <meshStandardMaterial map={frameGradient} emissive="#67E8F9" emissiveIntensity={0.55} metalness={0.35} roughness={0.18} toneMapped={false} />
+        <meshStandardMaterial map={frameGradient} emissive="#67E8F9" emissiveIntensity={0.95} metalness={0.42} roughness={0.14} toneMapped={false} />
       </mesh>
 
       <mesh ref={glow} position={[0, 0, -0.1]}>
-        <planeGeometry args={[frameW + 0.22, frameH + 0.22]} />
-        <meshBasicMaterial color="#7C3AED" transparent opacity={0.14} depthWrite={false} />
+        <planeGeometry args={[frameW + 0.28, frameH + 0.28]} />
+        <meshBasicMaterial color="#C084FC" transparent opacity={0.22} depthWrite={false} blending={THREE.AdditiveBlending} />
+      </mesh>
+      <mesh position={[0.04, 0, -0.12]}>
+        <planeGeometry args={[frameW + 0.18, frameH + 0.18]} />
+        <meshBasicMaterial color="#22D3EE" transparent opacity={0.12} depthWrite={false} blending={THREE.AdditiveBlending} />
       </mesh>
 
       <mesh
@@ -425,11 +481,11 @@ function DigitalGlobe({ motionOn, compact }) {
     <group ref={group} position={[0, 0.4, -2.18]} scale={compact ? 0.94 : 1.12}>
       <mesh>
         <sphereGeometry args={[1.7, 36, 36]} />
-        <meshBasicMaterial color="#1E1B4B" transparent opacity={0.22} depthWrite={false} />
+        <meshBasicMaterial color="#5B21B6" transparent opacity={0.4} depthWrite={false} />
       </mesh>
       <points geometry={dots}>
         <pointsMaterial
-          size={compact ? 0.038 : 0.048}
+          size={compact ? 0.05 : 0.056}
           vertexColors
           transparent
           opacity={1}
@@ -440,11 +496,11 @@ function DigitalGlobe({ motionOn, compact }) {
       </points>
       <mesh scale={1.08}>
         <sphereGeometry args={[1.7, 28, 28]} />
-        <meshBasicMaterial color="#7C3AED" transparent opacity={0.14} side={THREE.BackSide} depthWrite={false} />
+        <meshBasicMaterial color="#C084FC" transparent opacity={0.24} side={THREE.BackSide} depthWrite={false} blending={THREE.AdditiveBlending} />
       </mesh>
       <mesh scale={1.16}>
         <sphereGeometry args={[1.7, 28, 28]} />
-        <meshBasicMaterial color="#06B6D4" transparent opacity={0.09} side={THREE.BackSide} depthWrite={false} />
+        <meshBasicMaterial color="#22D3EE" transparent opacity={0.16} side={THREE.BackSide} depthWrite={false} blending={THREE.AdditiveBlending} />
       </mesh>
     </group>
   );
@@ -466,23 +522,23 @@ function OrbitPaths({ motionOn }) {
     <group position={[0, 0.16, -1.58]}>
       <mesh ref={a} rotation={[1.18, 0.18, 0.08]}>
         <torusGeometry args={[2.22, 0.011, 10, 96]} />
-        <meshBasicMaterial color={PURPLE} transparent opacity={0.68} />
+        <meshBasicMaterial color={PURPLE} transparent opacity={0.92} />
       </mesh>
       <mesh ref={b} rotation={[0.42, 0.78, 0.28]}>
         <torusGeometry args={[2.46, 0.01, 10, 96]} />
-        <meshBasicMaterial color={CYAN} transparent opacity={0.58} />
+        <meshBasicMaterial color={CYAN} transparent opacity={0.88} />
       </mesh>
       <mesh ref={c} rotation={[1.38, -0.36, 0.46]}>
         <torusGeometry args={[2.66, 0.008, 10, 96]} />
-        <meshBasicMaterial color="#67E8F9" transparent opacity={0.36} />
+        <meshBasicMaterial color="#67E8F9" transparent opacity={0.62} />
       </mesh>
       <mesh position={[-2.12, 0.32, 0.38]}>
         <sphereGeometry args={[0.065, 16, 16]} />
-        <meshStandardMaterial color={PURPLE} emissive={PURPLE} emissiveIntensity={1.15} />
+        <meshStandardMaterial color={PURPLE} emissive={PURPLE} emissiveIntensity={1.55} />
       </mesh>
       <mesh position={[2.16, -0.18, 0.18]}>
         <sphereGeometry args={[0.05, 16, 16]} />
-        <meshStandardMaterial color={CYAN} emissive={CYAN} emissiveIntensity={1.15} />
+        <meshStandardMaterial color={CYAN} emissive={CYAN} emissiveIntensity={1.55} />
       </mesh>
     </group>
   );
@@ -523,12 +579,12 @@ function NameRibbon({ motionOn, interaction }) {
           metalness={0.32}
           clearcoat={0.9}
           side={THREE.FrontSide}
-          emissive="#312E81"
-          emissiveIntensity={0.28}
+          emissive="#6D28D9"
+          emissiveIntensity={0.46}
         />
       </mesh>
       <mesh geometry={geometry} scale={[1.014, 1.06, 1.014]}>
-        <meshBasicMaterial color="#67E8F9" transparent opacity={0.1} side={THREE.FrontSide} depthWrite={false} />
+        <meshBasicMaterial color="#67E8F9" transparent opacity={0.16} side={THREE.FrontSide} depthWrite={false} />
       </mesh>
     </group>
   );
@@ -569,17 +625,18 @@ function HolographicPlatform({ motionOn }) {
           <meshStandardMaterial
             color={index === 1 ? CYAN : PURPLE}
             emissive={index === 1 ? CYAN : PURPLE}
-            emissiveIntensity={1.05}
+            emissiveIntensity={1.62}
             metalness={0.72}
-            roughness={0.2}
+            roughness={0.16}
+            toneMapped={false}
           />
         </mesh>
       ))}
       <mesh ref={pulse} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.36, 1.96, 48]} />
-        <meshBasicMaterial color="#22D3EE" transparent opacity={0.2} side={THREE.DoubleSide} depthWrite={false} />
+        <meshBasicMaterial color="#22D3EE" transparent opacity={0.32} side={THREE.DoubleSide} depthWrite={false} blending={THREE.AdditiveBlending} />
       </mesh>
-      <pointLight position={[0, 0.28, 0]} color={CYAN} intensity={0.58} distance={3} />
+      <pointLight position={[0, 0.28, 0]} color={CYAN} intensity={0.9} distance={3.4} />
     </group>
   );
 }
@@ -615,29 +672,33 @@ function SceneLights({ interaction }) {
 
   return (
     <>
-      <ambientLight intensity={0.48} />
-      <directionalLight position={[3.2, 4.2, 4]} intensity={1.12} color="#F8FAFC" />
-      <pointLight ref={left} position={[-2.4, 0.6, 1.6]} color={PURPLE} intensity={1.05} distance={7} />
-      <pointLight ref={right} position={[2.4, 0.4, 1.6]} color={CYAN} intensity={1.05} distance={7} />
-      <pointLight position={[0, 2.6, 1.2]} color={GOLD_LIGHT} intensity={0.4} distance={5} />
+      <ambientLight intensity={0.54} />
+      <directionalLight position={[3.2, 4.2, 4]} intensity={1.16} color="#F8FAFC" />
+      <pointLight ref={left} position={[-2.4, 0.6, 1.6]} color={PURPLE} intensity={1.42} distance={7.2} />
+      <pointLight ref={right} position={[2.4, 0.4, 1.6]} color={CYAN} intensity={1.46} distance={7.2} />
+      <pointLight position={[0, 2.6, 1.2]} color={GOLD_LIGHT} intensity={0.64} distance={5.2} />
     </>
   );
 }
 
-function AboutWorld({ motionOn, compact, interaction }) {
+function AboutWorld({ motionOn, compact, mobile, interaction }) {
+  const sceneScale = mobile ? 0.88 : compact ? 0.94 : 1;
+
   return (
     <>
-      <AdaptiveCamera compact={compact} />
+      <AdaptiveCamera compact={compact} mobile={mobile} />
       <SceneLights interaction={interaction} />
-      <FloatingParticles motionOn={motionOn} compact={compact} />
-      <DigitalGlobe motionOn={motionOn} compact={compact} />
-      <OrbitPaths motionOn={motionOn} />
-      <HolographicPlatform motionOn={motionOn} />
-      <GoldenCable motionOn={motionOn} interaction={interaction} />
-      <Suspense fallback={null}>
-        <PortraitAssembly motionOn={motionOn} interaction={interaction} compact={compact} />
-      </Suspense>
-      <NameRibbon motionOn={motionOn} interaction={interaction} />
+      <group scale={sceneScale}>
+        <FloatingParticles motionOn={motionOn} compact={compact} />
+        <DigitalGlobe motionOn={motionOn} compact={compact} />
+        <OrbitPaths motionOn={motionOn} />
+        <HolographicPlatform motionOn={motionOn} />
+        <GoldenCable motionOn={motionOn} interaction={interaction} />
+        <Suspense fallback={null}>
+          <PortraitAssembly motionOn={motionOn} interaction={interaction} compact={compact} />
+        </Suspense>
+        <NameRibbon motionOn={motionOn} interaction={interaction} />
+      </group>
     </>
   );
 }
@@ -666,21 +727,26 @@ export default function AboutPortraitScene() {
   });
   const [inView, setInView] = useState(true);
   const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 1023px)').matches);
+  const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 639px)').matches);
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [webgl] = useState(() => canUseWebGL());
   const motionOn = inView && !reducedMotion;
 
   useEffect(() => {
     const compactMedia = window.matchMedia('(max-width: 1023px)');
+    const mobileMedia = window.matchMedia('(max-width: 639px)');
     const motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
     const update = () => {
       setCompact(compactMedia.matches);
+      setMobile(mobileMedia.matches);
       setReducedMotion(motionMedia.matches);
     };
     compactMedia.addEventListener('change', update);
+    mobileMedia.addEventListener('change', update);
     motionMedia.addEventListener('change', update);
     return () => {
       compactMedia.removeEventListener('change', update);
+      mobileMedia.removeEventListener('change', update);
       motionMedia.removeEventListener('change', update);
     };
   }, []);
@@ -785,7 +851,7 @@ export default function AboutPortraitScene() {
   return (
     <div
       ref={wrapRef}
-      className="relative mx-auto h-[min(76vh,540px)] w-full max-w-[540px] sm:h-[min(74vh,600px)] lg:h-[660px] lg:max-w-[620px]"
+      className="relative mx-auto h-[min(68vh,500px)] w-[min(100%,360px)] sm:h-[min(70vh,560px)] sm:w-full sm:max-w-[500px] lg:h-[660px] lg:max-w-[620px]"
       style={{ touchAction: 'pan-y' }}
       role="img"
       aria-label="Interactive 3D portrait of Kyaw Shein"
@@ -799,7 +865,7 @@ export default function AboutPortraitScene() {
           interaction.current.dragging = null;
         }}
       >
-        <AboutWorld motionOn={motionOn} compact={compact} interaction={interaction} />
+        <AboutWorld motionOn={motionOn} compact={compact} mobile={mobile} interaction={interaction} />
       </Canvas>
     </div>
   );
