@@ -227,7 +227,7 @@ const ProjectDetail = () => {
                     width="1280"
                     height="720"
                     loading={src === currentSrc ? 'eager' : 'lazy'}
-                    fetchPriority={src === currentSrc ? 'high' : 'low'}
+                    fetchpriority={src === currentSrc ? 'high' : 'low'}
                     decoding="async"
                     onError={hideBrokenImage}
                   />
@@ -294,7 +294,7 @@ const ProjectDetail = () => {
                         height="80"
                         loading="lazy"
                         decoding="async"
-                        fetchPriority="low"
+                        fetchpriority="low"
                         onError={hideBrokenImage}
                       />
                     ) : (
@@ -469,14 +469,18 @@ const ProjectDetail = () => {
               className="mx-auto w-full max-h-[52vh] max-w-4xl sm:max-h-[70vh]"
               onClick={(event) => event.stopPropagation()}
             >
-              <img
-                src={images[fullScreenIndex] || ''}
-                alt={`${project.Title || 'Project'} - Fullscreen ${fullScreenIndex + 1}`}
-                className="mx-auto max-h-[52vh] w-full rounded-xl object-contain sm:max-h-[70vh]"
-                decoding="async"
-                onLoad={showLoadedImage}
-                onError={hideBrokenImage}
-              />
+              {images[fullScreenIndex] ? (
+                <img
+                  src={images[fullScreenIndex]}
+                  alt={`${project.Title || 'Project'} - Fullscreen ${fullScreenIndex + 1}`}
+                  className="mx-auto max-h-[52vh] w-full rounded-xl object-contain sm:max-h-[70vh]"
+                  loading="eager"
+                  fetchpriority="high"
+                  decoding="async"
+                  onLoad={showLoadedImage}
+                  onError={hideBrokenImage}
+                />
+              ) : null}
             </div>
 
             {images.length > 1 && (
@@ -523,7 +527,7 @@ const ProjectDetail = () => {
                         height="80"
                         loading="lazy"
                         decoding="async"
-                        fetchPriority="low"
+                        fetchpriority="low"
                         onError={hideBrokenImage}
                       />
                     ) : (

@@ -175,6 +175,7 @@ const DroppingPhoto = () => {
                   width="640"
                   height="800"
                   loading="lazy"
+                  fetchpriority="low"
                   decoding="async"
                   data-reveal=""
                   ref={(image) => {

@@ -63,7 +63,14 @@ const SocialCard = memo(({ icon: Icon, platform, username, href, isPrimary, icon
 
 SocialCard.displayName = 'SocialCard';
 
-const CommentCard = memo(({ comment, index, isPinned }) => (
+const CommentCard = memo(({ comment, index, isPinned }) => {
+  const photoSrc = safeImageSrc(comment.Photo);
+  const postedAt = comment.created_at ? new Date(comment.created_at) : null;
+  const postedLabel = postedAt && !Number.isNaN(postedAt.getTime())
+    ? postedAt.toLocaleDateString()
+    : '';
+
+  return (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     whileInView={{ opacity: 1, y: 0 }}
@@ -86,16 +93,16 @@ const CommentCard = memo(({ comment, index, isPinned }) => (
     <div className="flex items-start gap-4">
       {/* Profile Photo */}
       <div className="flex-shrink-0">
-        {safeImageSrc(comment.Photo) ? (
+        {photoSrc ? (
           <img
-            src={safeImageSrc(comment.Photo)}
+            src={photoSrc}
             alt={comment.Name || 'Comment'}
             className="h-12 w-12 rounded-full border-2 border-emerald-500/30 object-cover"
             width="48"
             height="48"
             loading="lazy"
             decoding="async"
-            fetchPriority="low"
+            fetchpriority="low"
             data-reveal=""
             ref={markCompleteImage}
             onLoad={showLoadedImage}
@@ -119,15 +126,18 @@ const CommentCard = memo(({ comment, index, isPinned }) => (
               Admin
             </span>
           )}
-          <span className="text-gray-500 text-xs">
-            {new Date(comment.created_at).toLocaleDateString()}
-          </span>
+          {postedLabel ? (
+            <span className="text-gray-500 text-xs">
+              {postedLabel}
+            </span>
+          ) : null}
         </div>
         <p className="text-gray-300 leading-relaxed break-words">{comment.Comment}</p>
       </div>
     </div>
   </motion.div>
-));
+  );
+});
 
 CommentCard.displayName = 'CommentCard';
 
@@ -418,7 +428,7 @@ const Contact = () => {
                     </div>
                   )}
                 </div>
-                <p className="text-gray-500 text-sm mt-2">Max size: 5MB • Formats: JPG, PNG, GIF</p>
+                <p className="text-gray-500 text-sm mt-2">Max size: 5MB • Formats: JPG, PNG, GIF, WebP</p>
               </div>
 
               {/* Name Field */}

@@ -85,11 +85,14 @@ const Navbar = () => {
     }, [location.pathname]);
 
     useEffect(() => {
-        if (isOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
+        if (!isOpen) {
             document.body.style.overflow = 'unset';
+            return undefined;
         }
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = 'unset';
+        };
     }, [isOpen]);
 
     const sectionTo = (href) => (isHome ? href : `/${href}`);

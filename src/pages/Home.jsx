@@ -123,6 +123,8 @@ const Home = () => {
                 alt="Kyaw Shein"
                 width="80"
                 height="80"
+                loading="eager"
+                fetchpriority="high"
                 decoding="async"
                 className="h-20 w-20 rounded-full object-cover lg:hidden"
                 style={{ border: '2px solid rgba(139, 92, 246, 0.45)' }}

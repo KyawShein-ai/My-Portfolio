@@ -103,10 +103,12 @@ function CenterProfile({ imageUrl }) {
           <div className="relative w-64 h-64 rounded-full overflow-hidden border-4 border-white/20 shadow-2xl">
             <img
               src={imageUrl || '/profile.jpg'}
-              alt="Profile"
+              alt="Kyaw Shein"
               className="h-full w-full object-cover"
               width="256"
               height="256"
+              loading="eager"
+              fetchpriority="high"
               decoding="async"
               onError={(event) => {
                 event.currentTarget.style.visibility = 'hidden';
@@ -166,9 +168,9 @@ export default function OrbitingSkills({ profileImage }) {
         <OrbitRing radius={5.5} color="#f59e0b" />
 
         {/* Orbiting Skills */}
-        {skills.map((skill, index) => (
+        {skills.map((skill) => (
           <SkillIcon
-            key={index}
+            key={skill.label}
             position={[0, 0, 0]}
             icon={skill.icon}
             color={skill.color}

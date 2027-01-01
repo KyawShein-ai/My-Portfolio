@@ -6,21 +6,24 @@ const WelcomeScreen = ({ onLoadingComplete }) => {
 
   useEffect(() => {
     const duration = 2000;
-    const interval = 20;
-    const increment = (interval / duration) * 100;
+    const intervalMs = 20;
+    const increment = (intervalMs / duration) * 100;
+    let progressValue = 0;
+    let completeTimer = 0;
 
     const timer = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(timer);
-          setTimeout(onLoadingComplete, 300);
-          return 100;
-        }
-        return Math.min(prev + increment, 100);
-      });
-    }, interval);
+      progressValue = Math.min(progressValue + increment, 100);
+      setProgress(progressValue);
+      if (progressValue >= 100) {
+        clearInterval(timer);
+        completeTimer = window.setTimeout(onLoadingComplete, 300);
+      }
+    }, intervalMs);
 
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      if (completeTimer) window.clearTimeout(completeTimer);
+    };
   }, [onLoadingComplete]);
 
   return (

@@ -29,7 +29,7 @@ const ProjectCard = memo(({ project, index }) => {
           width="640"
           height="360"
           loading={index === 0 ? 'eager' : 'lazy'}
-          fetchPriority={index === 0 ? 'high' : 'low'}
+          fetchpriority={index === 0 ? 'high' : 'low'}
           decoding="async"
           data-reveal=""
           ref={markCompleteImage}
@@ -479,8 +479,8 @@ const Portfolio = () => {
                   transition={{ duration: 0.3 }}
                 >
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-                    {techStacks.map((stack, index) => (
-                      <TechStackCard key={index} stack={stack} />
+                    {techStacks.map((stack) => (
+                      <TechStackCard key={stack.language} stack={stack} />
                     ))}
                   </div>
                 </motion.div>
@@ -510,6 +510,8 @@ const Portfolio = () => {
             src={previewSrc}
             alt="Certificate preview"
             className="max-h-[calc(100vh-6.5rem)] max-w-full object-contain sm:max-h-[85vh]"
+            loading="eager"
+            fetchpriority="high"
             decoding="async"
             onClick={(event) => event.stopPropagation()}
             onError={hideBrokenImage}

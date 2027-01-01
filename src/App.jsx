@@ -34,7 +34,12 @@ const LandingPage = ({ showWelcome, setShowWelcome }) => {
     let frame = 0;
     let attempts = 0;
     const scrollToHash = () => {
-      const section = document.querySelector(hash);
+      let section = null;
+      try {
+        section = document.querySelector(hash);
+      } catch {
+        return;
+      }
       if (!section) {
         if (attempts < 30) {
           attempts += 1;
