@@ -211,14 +211,16 @@ const Navbar = () => {
                     className={`md:hidden transition-all duration-300 ease-in-out ${
                         isOpen
                             ? "max-h-screen opacity-100"
-                            : "max-h-0 opacity-0 overflow-hidden"
+                            : "max-h-0 opacity-0 overflow-hidden pointer-events-none"
                     }`}
+                    aria-hidden={!isOpen}
                 >
                     <div className="flex flex-col items-start py-6 space-y-4">
                         {navItems.map((item, index) => (
                             <Link
                                 key={item.label}
                                 to={sectionTo(item.href)}
+                                tabIndex={isOpen ? 0 : -1}
                                 onClick={(e) => scrollToSection(e, item.href)}
                                 className={`relative inline-block px-4 py-3 text-lg font-medium transition-all duration-300 ease ${
                                     activeSection === item.href.substring(1)

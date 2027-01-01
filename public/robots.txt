@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://my-portfolio-mu-tan-89.vercel.app/sitemap.xml

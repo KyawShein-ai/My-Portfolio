@@ -178,25 +178,27 @@ const Home = () => {
               transition={{ duration: 0.6, delay: 1 }}
               className="order-5 flex w-full flex-col items-center gap-4 sm:w-auto sm:flex-row sm:flex-wrap lg:order-6 lg:items-center lg:justify-start"
             >
-              <a href="#portfolio" className="group w-full sm:w-auto">
-                <button className="relative px-8 py-3 rounded-lg font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2 w-full sm:w-auto"
-                        style={{
-                          background: 'linear-gradient(135deg, #8B5CF6, #10B981)',
-                          boxShadow: '0 4px 20px rgba(139, 92, 246, 0.3)'
-                        }}
-                        onMouseEnter={(e) => e.currentTarget.style.boxShadow = '0 8px 30px rgba(139, 92, 246, 0.5), 0 4px 15px rgba(16, 185, 129, 0.3)'}
-                        onMouseLeave={(e) => e.currentTarget.style.boxShadow = '0 4px 20px rgba(139, 92, 246, 0.3)'}>
-                  View Projects
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </button>
+              <a
+                href="#portfolio"
+                className="group relative px-8 py-3 rounded-lg font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2 w-full sm:w-auto"
+                style={{
+                  background: 'linear-gradient(135deg, #8B5CF6, #10B981)',
+                  boxShadow: '0 4px 20px rgba(139, 92, 246, 0.3)'
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.boxShadow = '0 8px 30px rgba(139, 92, 246, 0.5), 0 4px 15px rgba(16, 185, 129, 0.3)'}
+                onMouseLeave={(e) => e.currentTarget.style.boxShadow = '0 4px 20px rgba(139, 92, 246, 0.3)'}
+              >
+                View Projects
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </a>
-              <a href="#contact" className="w-full sm:w-auto">
-                <button className="px-8 py-3 glass-enhanced rounded-lg font-medium transition-all duration-300 hover:scale-105 w-full sm:w-auto"
-                        style={{ border: '1px solid rgba(139, 92, 246, 0.3)' }}
-                        onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(139, 92, 246, 0.1)'}
-                        onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)'}>
-                  Contact Me
-                </button>
+              <a
+                href="#contact"
+                className="px-8 py-3 glass-enhanced rounded-lg font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center w-full sm:w-auto"
+                style={{ border: '1px solid rgba(139, 92, 246, 0.3)' }}
+                onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(139, 92, 246, 0.1)'}
+                onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)'}
+              >
+                Contact Me
               </a>
             </motion.div>
 

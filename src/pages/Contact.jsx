@@ -316,7 +316,7 @@ const Contact = () => {
                 Photo: photoUrl,
               },
             ])
-            .select(),
+            .select('id'),
           insertTimeout
         ]));
       } finally {
@@ -386,13 +386,14 @@ const Contact = () => {
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Photo Upload */}
               <div>
-                <label className="block text-white font-medium mb-3 flex items-center gap-2">
+                <label htmlFor="contact-photo" className="block text-white font-medium mb-3 flex items-center gap-2">
                   <ImageIcon className="w-5 h-5 text-blue-500" />
                   Profile Photo (Optional)
                 </label>
                 <div className="flex items-center gap-4">
-                  <label className="relative cursor-pointer group">
+                  <label htmlFor="contact-photo" className="relative cursor-pointer group">
                     <input
+                      id="contact-photo"
                       type="file"
                       accept="image/jpeg,image/png,image/gif,image/webp"
                       onChange={handlePhotoChange}
@@ -417,6 +418,7 @@ const Contact = () => {
                       />
                       <button
                         type="button"
+                        aria-label="Remove selected photo"
                         onClick={() => {
                           setFormData(prev => ({ ...prev, photo: null }));
                           setPhotoPreview(null);

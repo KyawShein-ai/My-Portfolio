@@ -1,12 +1,23 @@
+function isLocalDevHttp(url) {
+  if (!import.meta.env.DEV || url.protocol !== 'http:') return false;
+  return url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '[::1]';
+}
+
+function isAllowedRemoteUrl(url) {
+  if (url.protocol === 'https:') return true;
+  return isLocalDevHttp(url);
+}
+
 export function safeImageSrc(value) {
   if (typeof value !== 'string') return '';
   const trimmed = value.trim();
   if (!trimmed || trimmed.startsWith('//')) return '';
+  if (/^(javascript|data):/i.test(trimmed)) return '';
   if (trimmed.startsWith('/')) return trimmed;
 
   try {
     const url = new URL(trimmed);
-    if (url.protocol === 'https:' || url.protocol === 'http:') return url.href;
+    if (isAllowedRemoteUrl(url)) return url.href;
   } catch {
     return '';
   }
@@ -16,9 +27,13 @@ export function safeImageSrc(value) {
 
 export function safeHttpUrl(value) {
   if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.startsWith('//')) return '';
+  if (/^(javascript|data):/i.test(trimmed)) return '';
+
   try {
-    const url = new URL(value.trim());
-    if (url.protocol === 'https:' || url.protocol === 'http:') return url.href;
+    const url = new URL(trimmed);
+    if (isAllowedRemoteUrl(url)) return url.href;
   } catch {
     return '';
   }

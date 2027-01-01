@@ -44,6 +44,18 @@ const ProjectDetail = () => {
     };
   }, [id]);
 
+  useEffect(() => {
+    if (project?.Title) {
+      document.title = `${project.Title} | Kyaw Shein`;
+    }
+  }, [project]);
+
+  useEffect(() => {
+    return () => {
+      document.title = 'Kyaw Shein';
+    };
+  }, []);
+
   const images = useMemo(
     () => parseProjectImages(project).map(safeImageSrc).filter(Boolean),
     [project],
@@ -113,6 +125,15 @@ const ProjectDetail = () => {
 
     return () => clearInterval(interval);
   }, [isFullScreen, images]);
+
+  useEffect(() => {
+    if (!isFullScreen) return undefined;
+    const onKey = (event) => {
+      if (event.key === 'Escape') setIsFullScreen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isFullScreen]);
 
   if (loading) {
     return (
@@ -426,6 +447,9 @@ const ProjectDetail = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center gap-3 p-4 sm:flex sm:items-center sm:justify-center"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Fullscreen image gallery"
             onClick={closeFullScreen}
           >
             {/* Close Button */}

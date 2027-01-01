@@ -1,8 +1,9 @@
-import { memo, useMemo } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { FileText, Code, Award, Calendar } from 'lucide-react';
 import { motion } from 'framer-motion';
 import DroppingPhoto from '../components/DroppingPhoto';
 import { readStoredArray } from '../utils/readStoredArray';
+import { loadPortfolio } from '../utils/earlyData';
 
 const StatCard = memo(({ icon: Icon, value, label, delay }) => (
   <motion.div
@@ -23,19 +24,48 @@ const StatCard = memo(({ icon: Icon, value, label, delay }) => (
 StatCard.displayName = 'StatCard';
 
 const About = () => {
+  const [projectCount, setProjectCount] = useState(() => readStoredArray('projects').length);
+  const [certificateCount, setCertificateCount] = useState(() => readStoredArray('certificates').length);
+  const [statsLoaded, setStatsLoaded] = useState(() => (
+    readStoredArray('projects').length > 0 || readStoredArray('certificates').length > 0
+  ));
+
+  useEffect(() => {
+    let active = true;
+
+    loadPortfolio()
+      .then(([projectsResponse, certificatesResponse]) => {
+        if (!active) return;
+        if (!projectsResponse.error) {
+          setProjectCount((projectsResponse.data || []).length);
+        }
+        if (!certificatesResponse.error) {
+          setCertificateCount((certificatesResponse.data || []).length);
+        }
+        setStatsLoaded(true);
+      })
+      .catch(() => {
+        if (active) setStatsLoaded(true);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const stats = useMemo(() => {
-    const storedProjects = readStoredArray('projects');
-    const storedCertificates = readStoredArray('certificates');
     const startYear = 2022;
     const currentYear = new Date().getFullYear();
     const experience = currentYear - startYear;
+    const projectsValue = projectCount > 0 ? projectCount : (statsLoaded ? 0 : 10);
+    const certificatesValue = certificateCount > 0 ? certificateCount : (statsLoaded ? 0 : 5);
 
     return [
-      { icon: Code, value: String(storedProjects.length || 10), label: 'Projects Completed', delay: 0.2 },
-      { icon: Award, value: String(storedCertificates.length || 5), label: 'Certificates', delay: 0.3 },
+      { icon: Code, value: String(projectsValue), label: 'Projects Completed', delay: 0.2 },
+      { icon: Award, value: String(certificatesValue), label: 'Certificates', delay: 0.3 },
       { icon: Calendar, value: String(experience || 3), label: 'Years Experience', delay: 0.4 },
     ];
-  }, []);
+  }, [projectCount, certificateCount, statsLoaded]);
 
   return (
     <section id="about" className="min-h-screen py-20 px-6 sm:px-8 lg:px-12 relative z-10">
@@ -92,25 +122,28 @@ const About = () => {
             I am eager to expand my technical capabilities, learn industry-relevant technologies, and gain practical experience in a professional IT environment through an internship opportunity.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
-              <a href="https://drive.usercontent.google.com/download?id=1EmKEp7wYKeqm1lpXw4rogTmxFqZEFrxc&export=download" download="Kyaw-Shein-CV.pdf" className="w-full sm:w-auto">
-                <button className="w-full sm:w-auto px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2"
-                        style={{
-                          background: 'linear-gradient(135deg, #8B5CF6, #10B981)',
-                          boxShadow: '0 4px 20px rgba(139, 92, 246, 0.3)'
-                        }}
-                        onMouseEnter={(e) => e.currentTarget.style.boxShadow = '0 8px 30px rgba(139, 92, 246, 0.5)'}
-                        onMouseLeave={(e) => e.currentTarget.style.boxShadow = '0 4px 20px rgba(139, 92, 246, 0.3)'}>
-                  <FileText className="w-5 h-5" />
-                  Download CV
-                </button>
+              <a
+                href="https://drive.usercontent.google.com/download?id=1EmKEp7wYKeqm1lpXw4rogTmxFqZEFrxc&export=download"
+                download="Kyaw-Shein-CV.pdf"
+                className="w-full sm:w-auto px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2"
+                style={{
+                  background: 'linear-gradient(135deg, #8B5CF6, #10B981)',
+                  boxShadow: '0 4px 20px rgba(139, 92, 246, 0.3)'
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.boxShadow = '0 8px 30px rgba(139, 92, 246, 0.5)'}
+                onMouseLeave={(e) => e.currentTarget.style.boxShadow = '0 4px 20px rgba(139, 92, 246, 0.3)'}
+              >
+                <FileText className="w-5 h-5" />
+                Download CV
               </a>
-              <a href="#portfolio" className="w-full sm:w-auto">
-                <button className="w-full sm:w-auto px-6 py-3 glass-enhanced rounded-lg font-medium transition-all duration-300 hover:scale-105"
-                        style={{ border: '1px solid rgba(139, 92, 246, 0.3)' }}
-                        onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(139, 92, 246, 0.1)'}
-                        onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)'}>
-                  View Projects
-                </button>
+              <a
+                href="#portfolio"
+                className="w-full sm:w-auto px-6 py-3 glass-enhanced rounded-lg font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center"
+                style={{ border: '1px solid rgba(139, 92, 246, 0.3)' }}
+                onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(139, 92, 246, 0.1)'}
+                onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)'}
+              >
+                View Projects
               </a>
             </div>
           </motion.div>
