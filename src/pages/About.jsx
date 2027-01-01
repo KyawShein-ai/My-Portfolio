@@ -1,9 +1,8 @@
-import { lazy, memo, Suspense, useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { FileText, Code, Award, Calendar } from 'lucide-react';
 import { motion } from 'framer-motion';
+import DroppingPhoto from '../components/DroppingPhoto';
 import { readStoredArray } from '../utils/readStoredArray';
-
-const AboutPortraitScene = lazy(() => import('../components/AboutPortraitScene'));
 
 const StatCard = memo(({ icon: Icon, value, label, delay }) => (
   <motion.div
@@ -58,24 +57,15 @@ const About = () => {
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-16">
+          {/* Dropping Photo Animation */}
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="relative flex min-h-[30rem] items-center justify-center sm:min-h-[36rem]"
+            className="relative flex min-h-[36rem] items-start justify-center pt-2 sm:min-h-[38rem]"
           >
-            <Suspense
-              fallback={
-                <div
-                  className="h-[min(68vh,500px)] w-[min(100%,360px)] animate-pulse rounded-[2rem] sm:h-[min(70vh,560px)] sm:w-full sm:max-w-[500px] lg:h-[660px] lg:max-w-[620px]"
-                  style={{ background: 'radial-gradient(circle, rgba(139, 92, 246, 0.18), transparent 70%)' }}
-                  aria-hidden="true"
-                />
-              }
-            >
-              <AboutPortraitScene />
-            </Suspense>
+            <DroppingPhoto />
           </motion.div>
 
           {/* About Content */}
